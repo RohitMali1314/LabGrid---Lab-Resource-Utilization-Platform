@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { Beaker } from "lucide-react";
+import { BackendStatus } from "./backend-status";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
@@ -48,7 +49,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           <Link to="/" className="mb-6 inline-block text-sm font-medium text-primary hover:underline">← Back to LabGrid</Link>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
-          <div className="mt-6">{children}</div>
+          <div className="mt-6"><BackendStatus />{children}</div>
         </div>
       </div>
     </div>

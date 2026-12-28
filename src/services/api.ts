@@ -1,7 +1,14 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
+import { BackendReadinessError, createBackendReadinessGate, isBackendReadyResponse } from "./backend-readiness";
 
 export const API_BASE_URL =
   (import.meta.env.VITE_API_BASE_URL as string | undefined) || (import.meta.env.DEV ? "http://localhost:8080" : "/");
+
+// Anonymous, read-only, simple GET avoids auth preflight and warms the Render service.
+export const ensureBackendReady = createBackendReadinessGate(async (timeoutMs) => {
+  const response = await axios.get("/api/ready", { baseURL: API_BASE_URL, timeout: timeoutMs, params: { check: Date.now() } });
+  return isBackendReadyResponse(response.data);
+});
 
 export const TOKEN_KEY = "lab_token";
 export const USER_KEY = "lab_user";
@@ -63,6 +70,7 @@ export type ApiErrorKind =
 
 /** Classify any error so the UI can pick the right (non-technical) state. */
 export function apiErrorKind(err: unknown): ApiErrorKind {
+  if (err instanceof BackendReadinessError) return "network";
   if (!axios.isAxiosError(err)) return "unknown";
   if (!err.response) return "network";
   const s = err.response.status;
@@ -77,8 +85,9 @@ export function apiErrorKind(err: unknown): ApiErrorKind {
 
 /** Human-readable, never-technical message for any error. */
 export function apiErrorMessage(err: unknown, fallback = "Something went wrong"): string {
+  if (err instanceof BackendReadinessError) return err.message;
   if (axios.isAxiosError(err)) {
-    if (!err.response) return "Unable to connect to the server. The free demo backend may be waking up; please try again in a minute.";
+    if (!err.response) return "The connection to LabGrid was interrupted. Check your internet connection and try again.";
     const data = err.response.data as { message?: string; error?: string; errors?: unknown } | undefined;
     const status = err.response.status;
     if (status === 400 || status === 422) {
