@@ -1,10 +1,16 @@
 package com.project.Lab.Resource.Utilization.Platform.dto;
 
+import jakarta.validation.constraints.*;
+
 public class RegisterRequest {
 
+    @NotBlank @Size(max=60)
     private String firstName;
+    @NotBlank @Size(max=60)
     private String lastName;
+    @NotBlank @Email @Size(max=200)
     private String email;
+    @NotBlank @Size(min=8,max=72)
     private String password;
     private String phone;
     private Integer roleId;

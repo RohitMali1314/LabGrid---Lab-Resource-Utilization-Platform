@@ -19,11 +19,7 @@ public class GoogleTokenService {
             @Value("${google.client-id}") String clientId
     ) {
 
-        if (clientId == null || clientId.isBlank()) {
-            throw new IllegalStateException(
-                    "Google client ID is not configured"
-            );
-        }
+        if (clientId == null || clientId.isBlank()) { this.verifier = null; return; }
 
         this.verifier =
                 new GoogleIdTokenVerifier.Builder(
@@ -44,6 +40,7 @@ public class GoogleTokenService {
             String credential
     ) {
 
+        if (verifier == null) throw new org.springframework.security.authentication.BadCredentialsException("Google sign-in is not configured");
         if (credential == null ||
                 credential.isBlank()) {
 

@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/institutions")
-@CrossOrigin(origins = "*")
+
 public class InstitutionController {
 
     @Autowired

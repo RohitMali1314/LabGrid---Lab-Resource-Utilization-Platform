@@ -1,8 +1,12 @@
 package com.project.Lab.Resource.Utilization.Platform.dto;
 
+import jakarta.validation.constraints.*;
+
 public class LoginRequest {
 
+    @NotBlank @Email
     private String email;
+    @NotBlank
     private String password;
 
     // Generate Getters & Setters

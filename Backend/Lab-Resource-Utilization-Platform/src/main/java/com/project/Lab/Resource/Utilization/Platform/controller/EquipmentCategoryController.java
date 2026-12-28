@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/equipment-categories")
-@CrossOrigin(origins = "*")
+
 public class EquipmentCategoryController {
 
     @Autowired

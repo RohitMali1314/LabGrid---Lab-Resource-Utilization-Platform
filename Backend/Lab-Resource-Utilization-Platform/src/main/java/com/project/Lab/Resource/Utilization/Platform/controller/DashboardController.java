@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/dashboard")
-@CrossOrigin("*")
+
 public class DashboardController {
 
     @Autowired
@@ -24,7 +24,7 @@ public class DashboardController {
     // =========================================================
 
     @GetMapping("/role/{role}")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasRole(#role)")
     public DashboardStatsDTO getDashboard(@PathVariable String role) {
         return analyticsService.getDashboardStats(role);
     }
