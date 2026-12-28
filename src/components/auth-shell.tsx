@@ -34,7 +34,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
             ))}
           </div>
         </div>
-        <div className="text-xs opacity-70">LabGrid · Portfolio demo</div>
+        <div className="text-xs opacity-70">LabGrid · Laboratory Resource Management</div>
       </div>
       <div className="flex items-center justify-center bg-background p-6 sm:p-10">
         <div className="w-full max-w-md">

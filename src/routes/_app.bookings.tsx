@@ -183,7 +183,7 @@ function NewBookingDialog({ onCreated }: { onCreated: () => void }) {
               </div>
             )}
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="bk-start">Start</Label>
               <Input id="bk-start" type="datetime-local" value={start} onChange={(e) => setStart(e.target.value)} />

@@ -16,6 +16,7 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  requestedRole?: Role | null;
   phone?: string;
   institutionId?: number | null;
   firstName?: string;
@@ -77,6 +78,7 @@ function fromCurrentUser(u: authService.CurrentUser): User {
     name: u.name || `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim() || u.email,
     email: u.email,
     role: u.role,
+    requestedRole: u.requestedRole,
     phone: u.phone ?? undefined,
     institutionId: u.institutionId,
     firstName: u.firstName,

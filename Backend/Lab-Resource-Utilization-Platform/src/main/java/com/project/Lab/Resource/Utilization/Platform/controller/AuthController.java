@@ -35,7 +35,7 @@ public class AuthController {
     // REGISTER
     // ==========================================================
 
-    @PostMapping("/register")
+    @PostMapping({"/register", "/register-role"})
     public AuthResponse register(
             @Valid @RequestBody RegisterRequest request
     ) {
@@ -86,7 +86,7 @@ public class AuthController {
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
-        return new CurrentUserResponse(
+        CurrentUserResponse response = new CurrentUserResponse(
                 user.getUserId(),
                 user.getInstitutionId(),
                 user.getFirstName(),
@@ -96,5 +96,7 @@ public class AuthController {
                 user.getPhone(),
                 user.getRole().getRoleName()
         );
+        response.setRequestedRole(user.getRequestedRole());
+        return response;
     }
 }

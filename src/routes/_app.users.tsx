@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadingState, ErrorState, EmptyState } from "@/components/async-state";
 import { useApi } from "@/hooks/use-api";
-import { listUsers, setUserActive, deleteUser, type AppUser } from "@/services/userService";
+import { listUsers, setUserActive, deleteUser, decideRoleRequest, type AppUser } from "@/services/userService";
 import { apiErrorMessage } from "@/services/api";
 import { ROLE_LABEL, useAuth } from "@/lib/auth";
 
@@ -19,6 +19,7 @@ function UsersPage() {
   const isSysAdmin = user?.role === "SYSTEM_ADMIN";
   const state = useApi<AppUser[]>(listUsers, []);
   const [q, setQ] = useState("");
+  const [reviewing, setReviewing] = useState<number | null>(null);
 
   const filtered = useMemo(() => {
     const list = state.data ?? [];
@@ -36,6 +37,20 @@ function UsersPage() {
     } catch (err) {
       toast.error(apiErrorMessage(err, "Failed to update user"));
     }
+  };
+
+  const review = async (u: AppUser, approve: boolean) => {
+    if (!u.requestedRole || reviewing !== null) return;
+    const role = ROLE_LABEL[u.requestedRole];
+    if (!confirm(approve ? `Approve ${role} access for ${u.email}? Confirm you independently verified the applicant's identity and authority to hold this role. Email ownership is not verified by LabGrid.` : `Reject the ${role} request for ${u.email}?`)) return;
+    setReviewing(u.id);
+    try {
+      await decideRoleRequest(u.id, u.requestedRole, approve);
+      toast.success(approve ? "Role approved. The user must sign in again." : "Role request rejected.");
+      state.reload();
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "Failed to review role request"));
+    } finally { setReviewing(null); }
   };
 
   const remove = async (u: AppUser) => {
@@ -61,7 +76,7 @@ function UsersPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead><TableHead>Email</TableHead><TableHead>Role</TableHead>
-                  <TableHead>Phone</TableHead><TableHead>Status</TableHead>
+                  <TableHead>Requested role</TableHead><TableHead>Phone</TableHead><TableHead>Status</TableHead>
                   <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -71,6 +86,7 @@ function UsersPage() {
                     <TableCell className="font-medium">{u.name}</TableCell>
                     <TableCell className="text-muted-foreground">{u.email}</TableCell>
                     <TableCell><Badge variant="secondary">{ROLE_LABEL[u.roleName] ?? u.roleName}</Badge></TableCell>
+                    <TableCell>{u.requestedRole ? <><Badge variant="outline">{ROLE_LABEL[u.requestedRole]}</Badge><p className="mt-1 text-xs text-muted-foreground">Pending approval</p></> : "—"}</TableCell>
                     <TableCell>{u.phone ?? "—"}</TableCell>
                     <TableCell>
                       <Badge variant={u.active ? "default" : "destructive"}>
@@ -78,7 +94,8 @@ function UsersPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {isSysAdmin && u.requestedRole && <><Button size="sm" disabled={reviewing !== null || !u.active} onClick={() => review(u,true)}>Approve role</Button><Button size="sm" variant="outline" disabled={reviewing !== null} onClick={() => review(u,false)}>Reject request</Button></>}
                         <Button size="sm" variant="outline" onClick={() => toggleActive(u)}>
                           {u.active ? "Deactivate" : "Activate"}
                         </Button>

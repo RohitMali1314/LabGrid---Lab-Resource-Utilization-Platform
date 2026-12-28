@@ -51,7 +51,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
                 .requestMatchers("/ws/**").permitAll() // STOMP CONNECT and SUBSCRIBE checked separately
                 .requestMatchers(HttpMethod.GET,"/api/health","/api/ready","/api/auth/test").permitAll()
-                .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/register","/api/auth/google").permitAll()
+                .requestMatchers(HttpMethod.POST,"/api/auth/login","/api/auth/register","/api/auth/register-role","/api/auth/google").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/institutions").permitAll()
                 .requestMatchers("/api/researcher/**").hasRole("RESEARCHER")
                 .requestMatchers("/api/student/**").hasRole("STUDENT")
