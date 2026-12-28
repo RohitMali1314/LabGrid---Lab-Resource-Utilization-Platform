@@ -1,4 +1,4 @@
-import api from "./api";
+import api, { ensureBackendReady } from "./api";
 import type { Role } from "@/lib/auth";
 
 /**
@@ -40,17 +40,26 @@ export interface RegisterPayload {
   institutionName?: string;
 }
 
-export const login = (email: string, password: string) =>
-  api.post<AuthResponse>("/api/auth/login", { email, password }, { timeout: 90000 }).then((r) => r.data);
+export const login = async (email: string, password: string) => {
+  await ensureBackendReady();
+  return api.post<AuthResponse>("/api/auth/login", { email, password }, { timeout: 90000 }).then((r) => r.data);
+};
 
-export const register = (payload: RegisterPayload) =>
-  api.post<AuthResponse>("/api/auth/register", payload, { timeout: 90000 }).then((r) => r.data);
+export const register = async (payload: RegisterPayload) => {
+  await ensureBackendReady();
+  return api.post<AuthResponse>("/api/auth/register", payload, { timeout: 90000 }).then((r) => r.data);
+};
 
 /** POST /api/auth/google — backend verifies the Google ID token and returns the LabGrid JWT. */
-export const googleLogin = (credential: string) =>
-  api.post<AuthResponse>("/api/auth/google", { credential }).then((r) => r.data);
+export const googleLogin = async (credential: string) => {
+  await ensureBackendReady();
+  return api.post<AuthResponse>("/api/auth/google", { credential }, { timeout: 90000 }).then((r) => r.data);
+};
 
-export const me = () => api.get<CurrentUser>("/api/auth/me").then((r) => r.data);
+export const me = async () => {
+  await ensureBackendReady();
+  return api.get<CurrentUser>("/api/auth/me").then((r) => r.data);
+};
 
 
 /** NOT IMPLEMENTED IN BACKEND (no /api/auth/forgot-password yet). */

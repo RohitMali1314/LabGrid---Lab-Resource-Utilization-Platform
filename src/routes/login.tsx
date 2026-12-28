@@ -120,7 +120,7 @@ function Login() {
           {submitting ? "Connecting…" : "Sign in"}
         </Button>
 
-        {submitting && <p className="text-xs text-muted-foreground">The free backend may take a minute to wake up.</p>}
+        {submitting && <p className="text-xs text-muted-foreground">Checking server readiness before signing in. Please keep this page open; startup can take a few minutes.</p>}
         {googleClientId && <>
         <div className="relative py-1">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
