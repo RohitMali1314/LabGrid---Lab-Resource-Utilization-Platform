@@ -10,7 +10,7 @@ import { useAuth, ROLE_HOME } from "@/lib/auth";
 import { apiErrorKind, apiErrorMessage } from "@/services/api";
 import { Loader2 } from "lucide-react";
 
-export const Route = createFileRoute("/login")({ component: Login });
+export const Route = createFileRoute("/login")({ component: Login, validateSearch: (s: Record<string, unknown>): { asset?: string } => ({ asset: typeof s.asset === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(s.asset) ? s.asset : undefined }) });
 
 /** Clean, non-technical message for any Google sign-in failure. */
 function googleErrorMessage(err: unknown): string {
@@ -45,14 +45,18 @@ function GoogleIcon() {
 function Login() {
   const { login, loginWithGoogle, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
+  const { asset } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [googleBusy, setGoogleBusy] = useState(false);
 
   useEffect(() => {
-    if (!authLoading && user) navigate({ to: ROLE_HOME[user.role], replace: true });
-  }, [user, authLoading, navigate]);
+    if (!authLoading && user) {
+      if (asset) navigate({ to: "/equipment", search: { asset }, replace: true });
+      else navigate({ to: ROLE_HOME[user.role], replace: true });
+    }
+  }, [user, authLoading, navigate, asset]);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,7 +65,8 @@ function Login() {
     try {
       const u = await login(email, password);
       toast.success(`Welcome back, ${u.name}`);
-      navigate({ to: ROLE_HOME[u.role], replace: true });
+      if (asset) navigate({ to:"/equipment", search: { asset }, replace:true });
+      else navigate({ to: ROLE_HOME[u.role], replace: true });
     } catch (err) {
       toast.error(apiErrorKind(err) === "auth" ? "Invalid email or password" : apiErrorMessage(err, "Could not sign in"));
     } finally {
@@ -86,7 +91,8 @@ function Login() {
     try {
       const u = await loginWithGoogle(credential);
       toast.success(`Welcome back, ${u.name}`);
-      navigate({ to: ROLE_HOME[u.role], replace: true });
+      if (asset) navigate({ to:"/equipment", search: { asset }, replace:true });
+      else navigate({ to: ROLE_HOME[u.role], replace: true });
     } catch (err) {
       toast.error(googleErrorMessage(err));
     } finally {
@@ -95,7 +101,7 @@ function Login() {
   };
 
   return (
-    <AuthShell title="Sign in" subtitle="Access your lab resource dashboard">
+    <AuthShell title="Sign in" subtitle={asset ? "Sign in to open scanned asset " + asset : "Access your lab resource dashboard"}>
       <form onSubmit={onSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Work email</Label>
@@ -149,7 +155,7 @@ function Login() {
 
 
         <p className="text-center text-sm text-muted-foreground">
-          New to LabGrid? <Link to="/register" className="text-primary hover:underline">Create an account</Link>
+          New to LabGrid? <Link to="/register" search={{asset}} className="text-primary hover:underline">Create an account</Link>
         </p>
       </form>
     </AuthShell>

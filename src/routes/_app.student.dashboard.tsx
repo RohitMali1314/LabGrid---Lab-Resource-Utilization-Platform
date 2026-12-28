@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { CalendarCheck, Clock, FlaskConical, History } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CalendarCheck, Clock, FlaskConical, History, ArrowRight, CalendarDays, Boxes } from "lucide-react";
 import { PageHeader, StatCard } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LoadingState, ErrorState, EmptyState } from "@/components/async-state";
@@ -27,6 +28,10 @@ function StudentDashboard() {
   return (
     <div className="space-y-6">
       <PageHeader title="Student Dashboard" description="Your bookings and available equipment at a glance." />
+      <section className="flex flex-col items-start justify-between gap-5 rounded-2xl border bg-slate-900 p-6 text-white md:flex-row md:items-center">
+        <div><p className="text-sm font-medium text-teal-300">Lab workspace</p><h2 className="mt-1 text-2xl font-semibold tracking-tight">Plan your next lab session.</h2><p className="mt-2 text-sm text-slate-300">Explore equipment and reserve time around your project milestones.</p></div>
+        <div className="flex flex-wrap gap-2"><Button asChild className="bg-teal-400 text-slate-900 hover:bg-teal-300"><Link to="/equipment"><Boxes className="mr-2 size-4"/>Browse equipment</Link></Button><Button asChild variant="outline" className="border-slate-500 bg-transparent text-white hover:bg-white/10 hover:text-white"><Link to="/bookings"><CalendarDays className="mr-2 size-4"/>Booking calendar</Link></Button></div>
+      </section>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label="My Bookings" value={bookings.loading ? "…" : list.length} icon={<CalendarCheck className="h-4 w-4" />} />
         <StatCard label="Upcoming" value={bookings.loading ? "…" : upcoming.length} hint="Approved" icon={<Clock className="h-4 w-4" />} />
@@ -54,7 +59,7 @@ function StudentDashboard() {
             )}
         </div>
         <div className="rounded-xl border bg-card p-5">
-          <h3 className="mb-4 font-semibold">Available Equipment</h3>
+          <div className="mb-4 flex items-center justify-between gap-2"><h3 className="font-semibold">Available Equipment</h3><Link to="/equipment" className="flex items-center gap-1 text-xs font-medium text-primary">Browse all <ArrowRight className="size-3"/></Link></div>
           {equipment.loading ? <LoadingState /> : equipment.error ? <ErrorState message={equipment.error} onRetry={equipment.reload} /> :
             available.length === 0 ? <EmptyState title="No equipment currently available" /> : (
               <div className="space-y-2">

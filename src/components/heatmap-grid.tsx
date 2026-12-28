@@ -24,7 +24,7 @@ export function HeatmapGrid({
   xLabels,
   yLabels,
   emptyTitle = "No heatmap data",
-  emptyDescription = "This endpoint is not yet implemented on the backend.",
+  emptyDescription = "No matching booking or utilization activity yet.",
 }: HeatmapGridProps) {
   if (!cells || cells.length === 0) {
     return <EmptyState title={emptyTitle} description={emptyDescription} />;

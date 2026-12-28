@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { BookingCalendar } from "@/components/booking-calendar";
+import { Plus, CalendarDays, List } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -220,6 +221,7 @@ function BookingsPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<string>("all");
   const [page, setPage] = useState(1);
+  const [view, setView] = useState<"list" | "calendar">("calendar");
 
   const equipmentById = useMemo(
     () => new Map((equipment.data ?? []).map((e) => [e.equipmentId, e])),
@@ -261,6 +263,7 @@ function BookingsPage() {
         actions={isOwner ? <NewBookingDialog onCreated={state.reload} /> : undefined}
       />
       <div className="flex flex-wrap gap-3">
+        <div className="flex gap-1 rounded-lg border bg-card p-1"><Button size="sm" variant={view === "calendar" ? "default" : "ghost"} onClick={() => setView("calendar")}><CalendarDays className="mr-1 size-4"/>Calendar</Button><Button size="sm" variant={view === "list" ? "default" : "ghost"} onClick={() => setView("list")}><List className="mr-1 size-4"/>List & actions</Button></div>
         <Input placeholder="Search by equipment, user ID, purpose..." value={q}
           onChange={(e) => { setQ(e.target.value); setPage(1); }} className="max-w-xs" />
         <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
@@ -279,7 +282,7 @@ function BookingsPage() {
       </div>
 
       {state.loading ? <LoadingState /> : state.error ? <ErrorState message={state.error} onRetry={state.reload} /> :
-        filtered.length === 0 ? <EmptyState title="No bookings found" /> : (
+        view === "calendar" ? <BookingCalendar bookings={filtered} names={equipmentNames} /> : filtered.length === 0 ? <EmptyState title="No bookings found" /> : (
           <>
             <div className="rounded-xl border bg-card overflow-x-auto">
               <Table>
