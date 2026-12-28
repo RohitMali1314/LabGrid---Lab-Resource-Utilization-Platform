@@ -1,10 +1,12 @@
 package com.project.Lab.Resource.Utilization.Platform.service;
 
 import com.project.Lab.Resource.Utilization.Platform.dto.NotificationEvent;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
 
 @Service
+@ConditionalOnProperty(name = "labgrid.kafka.enabled", havingValue = "true")
 public class KafkaNotificationConsumer {
 
     private final NotificationService notificationService;

@@ -69,6 +69,7 @@ public class BookingService {
     // CREATE BOOKING
     // =========================================================
 
+    @Transactional
     public Booking createBooking(
             Booking booking
     ) {
@@ -82,9 +83,7 @@ public class BookingService {
                         booking.getEndTime() == null
         ) {
 
-            throw new RuntimeException(
-                    "Start time and end time are required"
-            );
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Start time and end time are required");
         }
 
         if (
@@ -99,9 +98,7 @@ public class BookingService {
                                 )
         ) {
 
-            throw new RuntimeException(
-                    "End time must be after start time"
-            );
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "End time must be after start time");
         }
 
 
@@ -109,6 +106,8 @@ public class BookingService {
         // VALIDATE EQUIPMENT + USER + INSTITUTION ACCESS
         // -----------------------------------------------------
 
+        if (booking.getEquipmentId() == null) throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Equipment is required");
+        equipmentRepository.findForBooking(booking.getEquipmentId()).orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Equipment not found"));
         validateEquipmentBookingAccess(
                 booking
         );
@@ -128,9 +127,7 @@ public class BookingService {
 
         if (!conflicts.isEmpty()) {
 
-            throw new RuntimeException(
-                    "Equipment already booked for selected time slot"
-            );
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT, "Equipment already booked for selected time slot");
         }
 
 

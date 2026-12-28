@@ -5,16 +5,25 @@ import com.project.Lab.Resource.Utilization.Platform.repository.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import com.project.Lab.Resource.Utilization.Platform.repository.RoleRepository;
+import com.project.Lab.Resource.Utilization.Platform.entity.Role;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin("*")
+
 public class UserController {
 
     @Autowired
     private UserRepository userRepository;
+    @Autowired private RoleRepository roleRepository;
+    private void requireManaged(User target, Authentication auth) {
+        User actor = userRepository.findByEmail(auth.getName()).orElseThrow();
+        if (!"SYSTEM_ADMIN".equals(actor.getRole().getRoleName()) && (!java.util.Objects.equals(actor.getInstitutionId(), target.getInstitutionId()) || "SYSTEM_ADMIN".equals(target.getRole().getRoleName()))) throw new AccessDeniedException("Access denied");
+    }
 
     // ==========================================================
     // GET ALL USERS
@@ -22,9 +31,10 @@ public class UserController {
     // ==========================================================
     @GetMapping
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','INSTITUTION_ADMIN','DEPARTMENT_HEAD')")
-    public List<User> getAllUsers() {
+    public List<User> getAllUsers(Authentication auth) {
 
-        return userRepository.findAll();
+        User actor = userRepository.findByEmail(auth.getName()).orElseThrow();
+        return userRepository.findAll().stream().filter(target -> "SYSTEM_ADMIN".equals(actor.getRole().getRoleName()) || (java.util.Objects.equals(actor.getInstitutionId(), target.getInstitutionId()) && !"SYSTEM_ADMIN".equals(target.getRole().getRoleName()))).toList();
 
     }
 
@@ -33,12 +43,13 @@ public class UserController {
     // ==========================================================
     @GetMapping("/{id}")
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','INSTITUTION_ADMIN','DEPARTMENT_HEAD')")
-    public User getUserById(@PathVariable Integer id) {
+    public User getUserById(@PathVariable Integer id, Authentication auth) {
 
-        return userRepository.findById(id)
+        User target = userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
-
+        requireManaged(target, auth);
+        return target;
     }
 
     // ==========================================================
@@ -49,20 +60,26 @@ public class UserController {
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','INSTITUTION_ADMIN')")
     public User updateUser(
             @PathVariable Integer id,
-            @RequestBody User updatedUser
+            @RequestBody User updatedUser, Authentication auth
     ) {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
+        requireManaged(user, auth);
         user.setFirstName(updatedUser.getFirstName());
         user.setLastName(updatedUser.getLastName());
         user.setName(updatedUser.getName());
         user.setEmail(updatedUser.getEmail());
         user.setPhone(updatedUser.getPhone());
         user.setIsActive(updatedUser.getIsActive());
-        user.setRole(updatedUser.getRole());
+        if (updatedUser.getRole() != null && updatedUser.getRole().getRoleId() != null) {
+            Role role = roleRepository.findById(updatedUser.getRole().getRoleId()).orElseThrow();
+            boolean system = auth.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_SYSTEM_ADMIN"));
+            if (!system && java.util.Set.of("SYSTEM_ADMIN","INSTITUTION_ADMIN").contains(role.getRoleName())) throw new AccessDeniedException("Access denied");
+            user.setRole(role);
+        }
 
         return userRepository.save(user);
 
@@ -90,13 +107,14 @@ public class UserController {
     @PreAuthorize("hasAnyRole('SYSTEM_ADMIN','INSTITUTION_ADMIN')")
     public User changeStatus(
             @PathVariable Integer id,
-            @RequestParam Boolean active
+            @RequestParam Boolean active, Authentication auth
     ) {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
                         new RuntimeException("User not found"));
 
+        requireManaged(user, auth);
         user.setIsActive(active);
 
         return userRepository.save(user);

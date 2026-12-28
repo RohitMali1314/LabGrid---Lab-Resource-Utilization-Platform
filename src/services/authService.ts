@@ -33,7 +33,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   phone?: string;
-  roleId: number;
+  roleId?: number;
   /** Send either an existing institutionId… */
   institutionId?: number;
   /** …or a new institution name — the backend creates it if it does not exist. */
@@ -41,10 +41,10 @@ export interface RegisterPayload {
 }
 
 export const login = (email: string, password: string) =>
-  api.post<AuthResponse>("/api/auth/login", { email, password }).then((r) => r.data);
+  api.post<AuthResponse>("/api/auth/login", { email, password }, { timeout: 90000 }).then((r) => r.data);
 
 export const register = (payload: RegisterPayload) =>
-  api.post<AuthResponse>("/api/auth/register", payload).then((r) => r.data);
+  api.post<AuthResponse>("/api/auth/register", payload, { timeout: 90000 }).then((r) => r.data);
 
 /** POST /api/auth/google — backend verifies the Google ID token and returns the LabGrid JWT. */
 export const googleLogin = (credential: string) =>

@@ -21,8 +21,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "LabGrid — Lab Resource Utilization Platform" },
       { name: "twitter:description", content: "Enterprise platform for booking, monitoring, and optimizing lab equipment across institutions." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b882d6eb-04cd-4d13-8bcc-c374723a9faf/id-preview-001ac7e7--f3475a8b-6af2-4d98-b84f-7376da4728e3.lovable.app-1784393213330.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b882d6eb-04cd-4d13-8bcc-c374723a9faf/id-preview-001ac7e7--f3475a8b-6af2-4d98-b84f-7376da4728e3.lovable.app-1784393213330.png" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -44,17 +42,14 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const googleClientId = (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? "";
-  return (
-    <QueryClientProvider client={queryClient}>
-      <GoogleOAuthProvider clientId={googleClientId}>
+  const app = (
         <ThemeProvider>
           <AuthProvider>
             <Outlet />
             <Toaster richColors position="top-right" />
           </AuthProvider>
         </ThemeProvider>
-      </GoogleOAuthProvider>
-    </QueryClientProvider>
   );
+  return <QueryClientProvider client={queryClient}>{googleClientId ? <GoogleOAuthProvider clientId={googleClientId}>{app}</GoogleOAuthProvider> : app}</QueryClientProvider>;
 }
 

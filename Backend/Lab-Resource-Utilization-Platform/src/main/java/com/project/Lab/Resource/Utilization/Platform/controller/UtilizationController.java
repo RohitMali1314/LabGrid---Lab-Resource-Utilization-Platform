@@ -20,7 +20,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/utilization")
-@CrossOrigin(origins = "*")
+
 public class UtilizationController {
 
     @Autowired

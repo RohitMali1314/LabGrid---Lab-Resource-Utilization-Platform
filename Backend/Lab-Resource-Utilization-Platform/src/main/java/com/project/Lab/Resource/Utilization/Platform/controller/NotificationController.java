@@ -8,14 +8,23 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Objects;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.access.AccessDeniedException;
+import com.project.Lab.Resource.Utilization.Platform.repository.UserRepository;
 
 @RestController
 @RequestMapping("/api/notifications")
-@CrossOrigin("*")
+
 public class NotificationController {
 
     @Autowired
     private NotificationService notificationService;
+    @Autowired private UserRepository users;
+    private void checkOwner(Integer id, Authentication auth) {
+        var user = users.findByEmail(auth.getName()).orElseThrow();
+        if (!Objects.equals(id, user.getUserId()) && !"SYSTEM_ADMIN".equals(user.getRole().getRoleName())) throw new AccessDeniedException("Access denied");
+    }
 
     // ==========================================================
     // CREATE NOTIFICATION
@@ -44,9 +53,10 @@ public class NotificationController {
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
     public NotificationResponseDTO getById(
-            @PathVariable Integer id) {
-
-        return notificationService.getById(id);
+            @PathVariable Integer id, Authentication auth) {
+        var notification = notificationService.getById(id);
+        checkOwner(notification.getUserId(), auth);
+        return notification;
     }
 
     // ==========================================================
@@ -55,8 +65,8 @@ public class NotificationController {
     @GetMapping("/user/{userId}")
     @PreAuthorize("isAuthenticated()")
     public List<NotificationResponseDTO> getByUser(
-            @PathVariable Integer userId) {
-
+            @PathVariable Integer userId, Authentication auth) {
+        checkOwner(userId, auth);
         return notificationService.getByUser(userId);
     }
 
@@ -66,8 +76,8 @@ public class NotificationController {
     @GetMapping("/user/{userId}/unread")
     @PreAuthorize("isAuthenticated()")
     public List<NotificationResponseDTO> unread(
-            @PathVariable Integer userId) {
-
+            @PathVariable Integer userId, Authentication auth) {
+        checkOwner(userId, auth);
         return notificationService.getUnread(userId);
     }
 
@@ -77,8 +87,8 @@ public class NotificationController {
     @PutMapping("/{id}/read")
     @PreAuthorize("isAuthenticated()")
     public NotificationResponseDTO markRead(
-            @PathVariable Integer id) {
-
+            @PathVariable Integer id, Authentication auth) {
+        checkOwner(notificationService.getById(id).getUserId(), auth);
         return notificationService.markAsRead(id);
     }
 
@@ -88,8 +98,8 @@ public class NotificationController {
     @GetMapping("/user/{userId}/count")
     @PreAuthorize("isAuthenticated()")
     public long unreadCount(
-            @PathVariable Integer userId) {
-
+            @PathVariable Integer userId, Authentication auth) {
+        checkOwner(userId, auth);
         return notificationService.unreadCount(userId);
     }
 

@@ -18,6 +18,10 @@ import com.project.Lab.Resource.Utilization.Platform.repository.UserRepository;
 import com.project.Lab.Resource.Utilization.Platform.security.JwtService;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -48,111 +52,42 @@ public class AuthService {
     private GoogleTokenService googleTokenService;
 
 
+    @Value("${labgrid.demo.enabled:false}")
+    private boolean demoEnabled;
+
     // ==========================================================
     // REGISTER
     // ==========================================================
 
+    @Transactional
     public AuthResponse register(RegisterRequest request) {
-
-        if (userRepository.findByEmail(
-                request.getEmail().trim().toLowerCase()
-        ).isPresent()) {
-
-            return new AuthResponse(
-                    null,
-                    "Email already exists",
-                    null
-            );
+        if (!demoEnabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is disabled");
+        if (request.getRoleId() != null) {
+            Role requested = roleRepository.findById(request.getRoleId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role"));
+            if (!"STUDENT".equals(requested.getRoleName()))
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is limited to student accounts");
         }
-
-        Role role = roleRepository.findById(request.getRoleId())
-                .orElseThrow(() ->
-                        new RuntimeException("Role not found")
-                );
-
+        if (request.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at most 72 bytes");
+        String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        if (userRepository.findByEmail(email).isPresent())
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
+        Role role = roleRepository.findByRoleName("STUDENT").orElseThrow();
+        Institution institution = institutionRepository.findByNameIgnoreCase("LabGrid Demo Institute").orElseThrow();
         User user = new User();
-
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-
-        user.setName(
-                request.getFirstName().trim() + " " +
-                        request.getLastName().trim()
-        );
-
-        user.setEmail(
-                request.getEmail().trim().toLowerCase()
-        );
-
-        user.setPassword(
-                passwordEncoder.encode(request.getPassword())
-        );
-
-        user.setPhone(request.getPhone());
-
-        Integer institutionId = request.getInstitutionId();
-
-        if (institutionId == null &&
-                request.getInstitutionName() != null &&
-                !request.getInstitutionName().trim().isEmpty()) {
-
-            Institution institution =
-                    institutionRepository
-                            .findByNameIgnoreCase(
-                                    request.getInstitutionName().trim()
-                            )
-                            .orElseGet(() -> {
-
-                                Institution newInstitution =
-                                        new Institution();
-
-                                newInstitution.setName(
-                                        request.getInstitutionName().trim()
-                                );
-
-                                newInstitution.setCreatedAt(
-                                        LocalDateTime.now()
-                                );
-
-                                return institutionRepository.save(
-                                        newInstitution
-                                );
-                            });
-
-            institutionId = institution.getInstitutionId();
-        }
-
-        user.setInstitutionId(institutionId);
-
+        user.setFirstName(request.getFirstName().trim());
+        user.setLastName(request.getLastName().trim());
+        user.setName(user.getFirstName() + " " + user.getLastName());
+        user.setEmail(email);
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setInstitutionId(institution.getInstitutionId());
         user.setRole(role);
-
         user.setIsActive(true);
-
         user.setCreatedAt(LocalDateTime.now());
-
         userRepository.save(user);
-
-        Map<String, Object> claims =
-                new HashMap<>();
-
-        claims.put(
-                "role",
-                role.getRoleName()
-        );
-
-        String token =
-                jwtService.generateToken(
-                        claims,
-                        user.getEmail()
-                );
-
-        return new AuthResponse(
-                token,
-                "Registration Successful",
-                role.getRoleName()
-        );
+        return new AuthResponse(jwtService.generateToken(Map.of("role", role.getRoleName()), email),
+                "Registration successful", role.getRoleName());
     }
-
 
     // ==========================================================
     // LOGIN
@@ -174,12 +109,10 @@ public class AuthService {
 
         if (!Boolean.TRUE.equals(user.getIsActive())) {
 
-            throw new RuntimeException(
-                    "User account is disabled."
-            );
+            throw new BadCredentialsException("Invalid Email or Password");
         }
 
-        if (!passwordEncoder.matches(
+        if (user.getPassword() == null || !passwordEncoder.matches(
                 request.getPassword(),
                 user.getPassword()
         )) {
@@ -310,6 +243,9 @@ public class AuthService {
             // LINK GOOGLE ACCOUNT
             // --------------------------------------------------
 
+            if (user.getGoogleId() != null && !user.getGoogleId().isBlank() && !user.getGoogleId().equals(googleId)) {
+                throw new BadCredentialsException("Google authentication failed");
+            }
             if (user.getGoogleId() == null ||
                     user.getGoogleId().isBlank()) {
 
@@ -327,9 +263,7 @@ public class AuthService {
                     user.getIsActive()
             )) {
 
-                throw new RuntimeException(
-                        "User account is disabled."
-                );
+                throw new BadCredentialsException("Invalid Email or Password");
             }
         }
 
@@ -340,6 +274,7 @@ public class AuthService {
 
         else {
 
+            if (!demoEnabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is disabled");
             Role studentRole =
                     roleRepository
                             .findByRoleName("STUDENT")
@@ -386,6 +321,7 @@ public class AuthService {
             );
 
             user.setRole(studentRole);
+            user.setInstitutionId(institutionRepository.findByNameIgnoreCase("LabGrid Demo Institute").orElseThrow().getInstitutionId());
 
             userRepository.save(user);
         }
