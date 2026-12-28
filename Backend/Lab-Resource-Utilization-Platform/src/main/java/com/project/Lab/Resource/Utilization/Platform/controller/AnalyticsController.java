@@ -13,7 +13,7 @@ import com.project.Lab.Resource.Utilization.Platform.dto.DemandAnalysisDTO;
 import com.project.Lab.Resource.Utilization.Platform.dto.DepartmentDemandDTO;
 @RestController
 @RequestMapping("/api/analytics")
-@CrossOrigin("*")
+
 public class AnalyticsController {
 
     @Autowired

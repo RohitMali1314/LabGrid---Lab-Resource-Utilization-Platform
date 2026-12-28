@@ -9,6 +9,7 @@ import com.project.Lab.Resource.Utilization.Platform.entity.User;
 import com.project.Lab.Resource.Utilization.Platform.repository.UserRepository;
 import com.project.Lab.Resource.Utilization.Platform.service.AuthService;
 
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin("*")
+
 public class AuthController {
 
     @Autowired
@@ -36,7 +37,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public AuthResponse register(
-            @RequestBody RegisterRequest request
+            @Valid @RequestBody RegisterRequest request
     ) {
 
         return authService.register(request);
@@ -49,7 +50,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public AuthResponse login(
-            @RequestBody LoginRequest request
+            @Valid @RequestBody LoginRequest request
     ) {
 
         return authService.login(request);

@@ -1,7 +1,7 @@
 import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig } from "axios";
 
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || "http://localhost:8080";
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) || (import.meta.env.DEV ? "http://localhost:8080" : "/");
 
 export const TOKEN_KEY = "lab_token";
 export const USER_KEY = "lab_user";
@@ -9,7 +9,7 @@ export const USER_KEY = "lab_user";
 const api: AxiosInstance = axios.create({
   baseURL: API_BASE_URL,
   headers: { "Content-Type": "application/json" },
-  timeout: 20000,
+  timeout: 35000,
 });
 
 api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
@@ -34,7 +34,7 @@ api.interceptors.response.use(
   (r) => r,
   (error: AxiosError<{ message?: string; error?: string }>) => {
     const status = error.response?.status;
-    if (status === 401) {
+    if (status === 401 && !error.config?.url?.includes("/api/auth/login") && !error.config?.url?.includes("/api/auth/register") && !error.config?.url?.includes("/api/auth/google")) {
       if (typeof window !== "undefined") {
         localStorage.removeItem(TOKEN_KEY);
         localStorage.removeItem(USER_KEY);
@@ -78,7 +78,7 @@ export function apiErrorKind(err: unknown): ApiErrorKind {
 /** Human-readable, never-technical message for any error. */
 export function apiErrorMessage(err: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(err)) {
-    if (!err.response) return "Unable to connect to the server. Please try again later.";
+    if (!err.response) return "Unable to connect to the server. The free demo backend may be waking up; please try again in a minute.";
     const data = err.response.data as { message?: string; error?: string; errors?: unknown } | undefined;
     const status = err.response.status;
     if (status === 400 || status === 422) {

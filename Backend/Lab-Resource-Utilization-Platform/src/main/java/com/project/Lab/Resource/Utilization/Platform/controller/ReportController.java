@@ -20,7 +20,7 @@ import java.util.List;
 import com.project.Lab.Resource.Utilization.Platform.dto.CostAnalysisDTO;
 @RestController
 @RequestMapping("/api/reports")
-@CrossOrigin("*")
+
 public class ReportController {
 
     @Autowired

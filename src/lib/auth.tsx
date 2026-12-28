@@ -67,7 +67,7 @@ function decodeJwt(token: string): { exp?: number; sub?: string; role?: string }
 function isTokenValid(token: string | null): boolean {
   if (!token) return false;
   const p = decodeJwt(token);
-  if (!p?.exp) return true;
+  if (!p?.exp) return false;
   return p.exp * 1000 > Date.now();
 }
 
@@ -106,8 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const t = localStorage.getItem(TOKEN_KEY);
         if (t && isTokenValid(t)) {
           setToken(t);
-          const cached = localStorage.getItem(USER_KEY);
-          if (cached) setUser(JSON.parse(cached));
           // Always re-hydrate from /me to trust the server.
           try {
             const fresh = await authService.me();
@@ -115,7 +113,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setUser(u);
             localStorage.setItem(USER_KEY, JSON.stringify(u));
           } catch {
-            /* interceptor will handle 401 */
+            clearSession();
           }
         } else if (t) {
           clearSession();
@@ -133,11 +131,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!res.token) throw new Error(res.message || "Login failed");
     localStorage.setItem(TOKEN_KEY, res.token);
     setToken(res.token);
-    const profile = await authService.me();
-    const u = fromCurrentUser(profile);
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
-    setUser(u);
-    return u;
+    try {
+      const profile = await authService.me();
+      const u = fromCurrentUser(profile);
+      localStorage.setItem(USER_KEY, JSON.stringify(u));
+      setUser(u);
+      return u;
+    } catch (error) { clearSession(); throw error; }
   };
 
   const loginWithGoogle: AuthCtx["loginWithGoogle"] = async (credential) => {
@@ -146,11 +146,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Only the LabGrid JWT is persisted — never the raw Google credential.
     localStorage.setItem(TOKEN_KEY, res.token);
     setToken(res.token);
-    const profile = await authService.me();
-    const u = fromCurrentUser(profile);
-    localStorage.setItem(USER_KEY, JSON.stringify(u));
-    setUser(u);
-    return u;
+    try {
+      const profile = await authService.me();
+      const u = fromCurrentUser(profile);
+      localStorage.setItem(USER_KEY, JSON.stringify(u));
+      setUser(u);
+      return u;
+    } catch (error) { clearSession(); throw error; }
   };
 
   const register: AuthCtx["register"] = async (payload) => {

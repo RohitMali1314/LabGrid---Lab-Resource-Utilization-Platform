@@ -41,6 +41,7 @@ public class BookingController {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
+        booking.setBookingId(null);
         booking.setUserId(user.getUserId());
 
         return bookingService.createBooking(booking);
@@ -79,9 +80,12 @@ public class BookingController {
     // =========================================================
     @GetMapping("/{id}")
     @PreAuthorize("isAuthenticated()")
-    public Booking getBookingById(@PathVariable Integer id) {
-
-        return bookingService.getBookingById(id);
+    public Booking getBookingById(@PathVariable Integer id, Authentication authentication) {
+        Booking booking = bookingService.getBookingById(id);
+        User user = userRepository.findByEmail(authentication.getName()).orElseThrow();
+        if (java.util.Set.of("STUDENT","RESEARCHER").contains(user.getRole().getRoleName()) && !java.util.Objects.equals(booking.getUserId(), user.getUserId()))
+            throw new org.springframework.security.access.AccessDeniedException("Access denied");
+        return booking;
     }
 
     // =========================================================
@@ -130,13 +134,12 @@ public class BookingController {
 //        return bookingService.approveBooking(id);
 //    }
     @PutMapping("/{id}/approve")
-    @PreAuthorize("isAuthenticated()")
+    @PreAuthorize("hasAnyRole(\'LAB_MANAGER\',\'DEPARTMENT_HEAD\',\'INSTITUTION_ADMIN\',\'SYSTEM_ADMIN\')")
     public Booking approveBooking(
             @PathVariable Integer id,
             Authentication authentication
     ) {
 
-        System.out.println("Authorities: " + authentication.getAuthorities());
 
         return bookingService.approveBooking(id);
     }
