@@ -30,6 +30,12 @@ public class User {
 
     private String phone;
 
+    @Column(name = "requested_role", length = 40)
+    private String requestedRole;
+
+    public String getRequestedRole() { return requestedRole; }
+    public void setRequestedRole(String requestedRole) { this.requestedRole = requestedRole; }
+
     @Column(name = "is_active")
     private Boolean isActive;
 

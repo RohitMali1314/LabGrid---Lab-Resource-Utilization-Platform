@@ -14,6 +14,11 @@ public class RegisterRequest {
     private String password;
     private String phone;
     private Integer roleId;
+    @Size(max=40)
+    private String requestedRole;
+
+    public String getRequestedRole() { return requestedRole; }
+    public void setRequestedRole(String requestedRole) { this.requestedRole = requestedRole; }
     private Integer institutionId;
 
     // Generate Getters & Setters

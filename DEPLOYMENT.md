@@ -1,4 +1,4 @@
-# LabGrid deployment (free-tier portfolio demo)
+# LabGrid deployment (free-tier public workspace)
  
 Architecture: Vercel serves the React/TanStack Start application; Render runs Java 17 Spring Boot in Docker; Neon hosts a dedicated PostgreSQL database. No shared database with another project.
  
@@ -17,7 +17,7 @@ Architecture: Vercel serves the React/TanStack Start application; Render runs Ja
 | LABGRID_ADMIN_EMAIL | Private admin account email (optional) |
 | LABGRID_ADMIN_PASSWORD | Unique private admin password, at least 12 characters (optional) |
  
-Do not reuse an old repository JWT secret. For demo mode, first startup creates seven roles, one fictional institute and six illustrative instruments. Public registration is limited to the student role. The admin account is only seeded when the private credentials are configured and its email does not already exist. No shared public admin credentials.
+Do not reuse an old repository JWT secret. For demo mode, first startup creates seven roles, one fictional institute and six illustrative instruments. Public registration supports students and researchers. Other roles are requested, not assigned, at registration; only a system administrator can approve after independently verifying the applicant's identity and authority. Old access tokens cannot obtain the new role; users must sign in again. The admin account is only seeded when the private credentials are configured and its email does not already exist. No shared public admin credentials.
  
 ## Frontend
 Import this repository into Vercel on Hobby, set `VITE_API_BASE_URL` to the backend HTTPS URL (no trailing slash), set install command to `npm ci`, and build with `npm run build`. The Vercel environment selects the Nitro Vercel deployment preset; Lovable's original workflow is preserved for other builds. Add the exact resulting frontend URL to Render's FRONTEND_ORIGINS. 

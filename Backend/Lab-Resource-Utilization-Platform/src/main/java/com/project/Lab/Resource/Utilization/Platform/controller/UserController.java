@@ -11,6 +11,9 @@ import com.project.Lab.Resource.Utilization.Platform.repository.RoleRepository;
 import com.project.Lab.Resource.Utilization.Platform.entity.Role;
 
 import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 
 @RestController
 @RequestMapping("/api/users")
@@ -83,6 +86,29 @@ public class UserController {
 
         return userRepository.save(user);
 
+    }
+
+    // A public request never confers staff permissions. Only a system admin may review.
+    @PutMapping("/{id}/role-request")
+    @PreAuthorize("hasRole('SYSTEM_ADMIN')")
+    @Transactional
+    public User reviewRoleRequest(@PathVariable Integer id, @RequestParam String expectedRole,
+                                  @RequestParam boolean approve, Authentication auth) {
+        User target = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        requireManaged(target, auth);
+        if (target.getEmail().equals(auth.getName())) throw new AccessDeniedException("Cannot review own role request");
+        String pending = target.getRequestedRole();
+        if (pending == null || !pending.equals(expectedRole) ||
+                !java.util.Set.of("LAB_TECHNICIAN","LAB_MANAGER","DEPARTMENT_HEAD","INSTITUTION_ADMIN","SYSTEM_ADMIN").contains(pending))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Role request has changed");
+        if (approve) {
+            if (!Boolean.TRUE.equals(target.getIsActive()) || !"STUDENT".equals(target.getRole().getRoleName()))
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Only active student accounts can be approved");
+            target.setRole(roleRepository.findByRoleName(pending).orElseThrow());
+        }
+        target.setRequestedRole(null);
+        return userRepository.save(target);
     }
 
     // ==========================================================

@@ -72,7 +72,14 @@ public class AuthService {
         String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.findByEmail(email).isPresent())
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
-        Role role = roleRepository.findByRoleName("STUDENT").orElseThrow();
+        String requestedRole = request.getRequestedRole() == null ? "STUDENT" : request.getRequestedRole();
+        if (!java.util.Set.of("STUDENT", "RESEARCHER", "LAB_TECHNICIAN", "LAB_MANAGER",
+                "DEPARTMENT_HEAD", "INSTITUTION_ADMIN", "SYSTEM_ADMIN").contains(requestedRole))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid account role");
+        boolean needsApproval = !java.util.Set.of("STUDENT", "RESEARCHER").contains(requestedRole);
+        Role role = roleRepository.findByRoleName(needsApproval ? "STUDENT" : requestedRole).orElseThrow();
+        if (needsApproval && roleRepository.findByRoleName(requestedRole).isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Requested role is unavailable");
         Institution institution = institutionRepository.findByNameIgnoreCase("LabGrid Demo Institute").orElseThrow();
         User user = new User();
         user.setFirstName(request.getFirstName().trim());
@@ -82,11 +89,12 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setInstitutionId(institution.getInstitutionId());
         user.setRole(role);
+        user.setRequestedRole(needsApproval ? requestedRole : null);
         user.setIsActive(true);
         user.setCreatedAt(LocalDateTime.now());
         userRepository.save(user);
         return new AuthResponse(jwtService.generateToken(Map.of("role", role.getRoleName()), email),
-                "Registration successful", role.getRoleName());
+                needsApproval ? "Account created. Role request pending approval." : "Registration successful", role.getRoleName());
     }
 
     // ==========================================================

@@ -10,6 +10,10 @@ public class CurrentUserResponse {
     private String email;
     private String phone;
     private String role;
+    private String requestedRole;
+
+    public String getRequestedRole() { return requestedRole; }
+    public void setRequestedRole(String requestedRole) { this.requestedRole = requestedRole; }
 
     public CurrentUserResponse() {
     }
