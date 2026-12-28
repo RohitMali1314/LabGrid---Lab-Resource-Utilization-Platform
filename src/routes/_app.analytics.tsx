@@ -1,3 +1,4 @@
+import { format, addDays, startOfDay } from "date-fns";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   Area,
@@ -19,7 +20,7 @@ import {
 import { Activity, BarChart3, LineChart as LineIcon, PieChart as PieIcon } from "lucide-react";
 import { PageHeader, StatCard } from "@/components/page-header";
 import { ChartCard } from "@/components/chart-card";
-import { EmptyState, LoadingState } from "@/components/async-state";
+import { EmptyState, LoadingState, ErrorState } from "@/components/async-state";
 import { useApi } from "@/hooks/use-api";
 import {
   getDepartmentStats,
@@ -37,7 +38,7 @@ export const Route = createFileRoute("/_app/analytics")({
       { title: "Enterprise Analytics · LabGrid" },
       {
         name: "description",
-        content: "Cross-institution utilisation, booking trends and department comparisons.",
+        content: "Utilisation, actual booking trends and department comparisons.",
       },
     ],
   }),
@@ -63,52 +64,47 @@ function AnalyticsPage() {
   }, {});
   const statusData = Object.entries(bookingsByStatus).map(([name, value]) => ({ name, value }));
 
-  // Booking trend by date (last 30 days).
+  // Calendar days, not the last 30 nonempty dates.
   const byDate = new Map<string, number>();
-  (bookings.data ?? []).forEach((b) => {
-    const k = new Date(b.startTime).toISOString().slice(0, 10);
-    byDate.set(k, (byDate.get(k) ?? 0) + 1);
+  const today = startOfDay(new Date());
+  const first = addDays(today, -29);
+  for (const b of bookings.data ?? []) {
+    const date = new Date(b.startTime);
+    if (Number.isNaN(date.getTime()) || date < first || date >= addDays(today, 1)) continue;
+    const key = format(date, "yyyy-MM-dd");
+    byDate.set(key, (byDate.get(key) ?? 0) + 1);
+  }
+  const trend = Array.from({length:30}, (_, i) => {
+    const date = addDays(first, i);
+    return {date:format(date,"MMM d"),bookings:byDate.get(format(date,"yyyy-MM-dd")) ?? 0};
   });
-  const trend = Array.from(byDate.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
-    .slice(-30)
-    .map(([date, value]) => ({ date, bookings: value }));
-
-  // Fake institution comparison — single institution in scope; show as one bar.
-  const institutionData = [
-    {
-      name: "Your institution",
-      utilisation: summary.data?.liveUtilizationPct ?? 0,
-      capacity: summary.data?.totalEquipment ?? 0,
-    },
-  ];
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Enterprise Analytics"
-        description="Executive view of utilisation, demand and cross-department comparisons."
+        description="Executive view of live utilisation and booking demand by department."
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Total bookings"
-          value={bookings.data?.length ?? 0}
+          value={bookings.loading ? "…" : bookings.error ? "—" : bookings.data?.length ?? 0}
           icon={<BarChart3 className="h-4 w-4" />}
         />
         <StatCard
           label="Live utilisation"
-          value={`${summary.data?.liveUtilizationPct ?? 0}%`}
+          value={summary.data ? `${summary.data.liveUtilizationPct}%` : "—"}
           icon={<Activity className="h-4 w-4" />}
         />
         <StatCard
           label="Departments tracked"
-          value={depts.data?.length ?? 0}
+          value={depts.loading ? "…" : depts.error ? "—" : depts.data?.length ?? 0}
           icon={<PieIcon className="h-4 w-4" />}
         />
         <StatCard
-          label="Peak day sample"
-          value={trend.length ? Math.max(...trend.map((t) => t.bookings)) : 0}
+          label="Peak day · 30 days"
+          value={bookings.data ? Math.max(...trend.map(t=>t.bookings)) : "—"}
           icon={<LineIcon className="h-4 w-4" />}
         />
       </div>
@@ -144,8 +140,8 @@ function AnalyticsPage() {
           )}
         </ChartCard>
 
-        <ChartCard title="Booking Trend — Line" description="Bookings by date">
-          {trend.length === 0 ? (
+        <ChartCard title="Booking Trend — Line" description="Booking starts over the last 30 calendar days">
+          {bookings.error ? <ErrorState message={bookings.error} onRetry={bookings.reload} /> : bookings.loading ? <LoadingState /> : !bookings.data?.length ? (
             <EmptyState title="No bookings yet" />
           ) : (
             <ResponsiveContainer width="100%" height="100%">
@@ -189,7 +185,7 @@ function AnalyticsPage() {
         </ChartCard>
 
         <ChartCard title="Booking Status — Pie">
-          {statusData.length === 0 ? (
+          {bookings.error ? <ErrorState message={bookings.error} onRetry={bookings.reload} /> : bookings.loading ? <LoadingState /> : statusData.length === 0 ? (
             <EmptyState title="No bookings yet" />
           ) : (
             <ResponsiveContainer width="100%" height="100%">
@@ -213,27 +209,6 @@ function AnalyticsPage() {
           )}
         </ChartCard>
 
-        <ChartCard title="Institution Comparison" description="Live utilisation snapshot">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={institutionData}>
-              <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-              <XAxis dataKey="name" fontSize={12} />
-              <YAxis fontSize={12} />
-              <Tooltip />
-              <Legend />
-              <Bar
-                dataKey="utilisation"
-                fill="var(--color-chart-1)"
-                radius={[6, 6, 0, 0]}
-              />
-              <Bar
-                dataKey="capacity"
-                fill="var(--color-chart-4)"
-                radius={[6, 6, 0, 0]}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
 
         <ChartCard title="Utilization Composition" description="Available vs booked vs maintenance">
           {!summary.data ? (

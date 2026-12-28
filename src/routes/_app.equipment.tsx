@@ -9,6 +9,7 @@ import { SearchableSelect } from "@/components/searchable-select";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { EmptyState, ErrorState, LoadingState } from "@/components/async-state";
+import { EquipmentQr } from "@/components/equipment-qr";
 import { EquipmentImage } from "@/components/equipment-image";
 import { QuickBookingDialog } from "@/components/booking-dialog";
 import { useApi } from "@/hooks/use-api";
@@ -24,6 +25,7 @@ import { can } from "@/lib/permissions";
 
 export const Route = createFileRoute("/_app/equipment")({
   component: EquipmentPage,
+  validateSearch: (search: Record<string, unknown>): { asset?: string } => ({ asset: typeof search.asset === "string" ? search.asset : undefined }),
   head: () => ({
     meta: [
       { title: "Equipment Management · LabGrid" },
@@ -51,7 +53,9 @@ function EquipmentPage() {
 
   const departments = useApi<Department[]>(listDepartments, []);
   const categories = useApi<EquipmentCategory[]>(listEquipmentCategories, []);
-  const [q, setQ] = useState("");
+  const { asset } = Route.useSearch();
+  const [q, setQ] = useState(asset ?? "");
+  const [page, setPage] = useState(1);
   const [status, setStatus] = useState("all");
   const [departmentId, setDepartmentId] = useState("all");
   const [categoryId, setCategoryId] = useState("all");
@@ -66,10 +70,14 @@ function EquipmentPage() {
       const okStatus = status === "all" || e.status === status;
       const okDept = departmentId === "all" || String(e.departmentId ?? "") === departmentId;
       const okCat = categoryId === "all" || String(e.categoryId ?? "") === categoryId;
-      const hay = `${e.equipmentName} ${e.modelNo ?? ""} ${e.serialNo ?? ""} ${e.description ?? ""}`.toLowerCase();
+      const hay = `${e.equipmentId} ${e.equipmentName} ${e.modelNo ?? ""} ${e.serialNo ?? ""} ${e.description ?? ""}`.toLowerCase();
       return okStatus && okDept && okCat && hay.includes(term);
     });
   }, [state.data, q, status, departmentId, categoryId]);
+
+  const pageCount = Math.max(1, Math.ceil(filtered.length / 12));
+  const currentPage = Math.min(page, pageCount);
+  const visible = filtered.slice((currentPage - 1) * 12, currentPage * 12);
 
   const remove = async (e: Equipment) => {
     if (!confirm(`Delete ${e.equipmentName}?`)) return;
@@ -86,17 +94,25 @@ function EquipmentPage() {
     <div className="space-y-6">
       <PageHeader
         title="Equipment Management"
-        description="Browse, filter, and manage lab equipment."
+        description="Browse instruments by department, availability or serial number."
       />
+      {!state.loading && !state.error && <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["Catalogue", state.data?.length ?? 0],
+          ["Available", (state.data ?? []).filter(e => e.status === "AVAILABLE").length],
+          ["Booked", (state.data ?? []).filter(e => e.status === "BOOKED").length],
+          ["Departments", new Set((state.data ?? []).map(e => e.departmentId)).size],
+        ].map(([label,value]) => <div key={label} className="rounded-xl border bg-card p-4"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-2xl font-semibold tabular-nums">{value}</p></div>)}
+      </div>}
       <div className="flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[220px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input placeholder="Search equipment..." value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+          <Input placeholder="Search equipment..." value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="pl-9" />
         </div>
         <div className="w-full sm:w-56">
           <SearchableSelect
             value={departmentId}
-            onChange={setDepartmentId}
+            onChange={(v) => { setDepartmentId(v); setPage(1); }}
             placeholder={departments.loading ? "Loading departments…" : "All departments"}
             searchPlaceholder="Search departments..."
             options={[
@@ -111,7 +127,7 @@ function EquipmentPage() {
         <div className="w-full sm:w-56">
           <SearchableSelect
             value={categoryId}
-            onChange={setCategoryId}
+            onChange={(v) => { setCategoryId(v); setPage(1); }}
             placeholder={categories.loading ? "Loading categories…" : "All categories"}
             searchPlaceholder="Search categories..."
             options={[
@@ -123,7 +139,7 @@ function EquipmentPage() {
             ]}
           />
         </div>
-        <Select value={status} onValueChange={setStatus}>
+        <Select value={status} onValueChange={(v) => { setStatus(v); setPage(1); }}>
           <SelectTrigger className="w-full sm:w-48"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
@@ -136,8 +152,10 @@ function EquipmentPage() {
 
       {state.loading ? <LoadingState label="Loading equipment..." /> : state.error ? <ErrorState message={state.error} kind={state.errorKind} onRetry={state.reload} /> :
         filtered.length === 0 ? <EmptyState title="No equipment found" description="Try adjusting your filters." /> : (
+        <>
+        <div className="flex items-center justify-between"><p className="text-sm text-muted-foreground">{filtered.length} matching instruments · Page {currentPage} of {pageCount}</p><Button variant="ghost" size="sm" onClick={() => { setQ(""); setStatus("all"); setDepartmentId("all"); setCategoryId("all"); setPage(1); }}>Clear filters</Button></div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {filtered.map((e) => (
+          {visible.map((e) => (
             <article key={e.id} className="flex flex-col overflow-hidden rounded-xl border bg-card">
               <EquipmentImage
                 variant="cover"
@@ -178,7 +196,9 @@ function EquipmentPage() {
                   </div>
                 </dl>
 
+                <div className="flex items-center justify-between border-t pt-3 text-sm"><span className="text-muted-foreground">Demo hourly rate</span><span className="font-semibold">{e.hourlyRate == null ? "—" : "₹" + e.hourlyRate + "/hr"}</span></div>
                 <div className="mt-auto flex gap-2 pt-1">
+                  <EquipmentQr equipment={e} />
                   {canBook && (
                     <Button variant="outline" className="flex-1" onClick={() => setBookTarget(e)}>
                       Book
@@ -193,6 +213,8 @@ function EquipmentPage() {
             </article>
           ))}
         </div>
+        <div className="flex items-center justify-end gap-2"><Button size="sm" variant="outline" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>Previous</Button><span className="text-sm tabular-nums">{currentPage} / {pageCount}</span><Button size="sm" variant="outline" disabled={currentPage === pageCount} onClick={() => setPage(currentPage + 1)}>Next</Button></div>
+        </>
       )}
 
       <QuickBookingDialog

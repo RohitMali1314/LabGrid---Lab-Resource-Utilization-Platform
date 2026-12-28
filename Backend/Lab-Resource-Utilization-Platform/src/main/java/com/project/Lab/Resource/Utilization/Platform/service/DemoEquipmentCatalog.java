@@ -1,0 +1,72 @@
+package com.project.Lab.Resource.Utilization.Platform.service;
+
+import java.util.List;
+
+/** Demo inventory reconstructed from the existing serial-labelled equipment photos.
+ * Names describe the pictured type, not verified manufacturer models or institutional prices. */
+final class DemoEquipmentCatalog {
+    record Item(String department, String category, String name, String serial, String model, String rate) {}
+    static final List<Item> ITEMS = List.of(
+        new Item("Chemistry", "Measurement", "Analytical Balance", "CHEM001", "Precision balance", "80"),
+        new Item("Chemistry", "Analysis", "Laboratory Sample Analyzer", "CHEM002", "Benchtop analyzer", "180"),
+        new Item("Chemistry", "Sample preparation", "Benchtop Centrifuge", "CHEM003", "Laboratory centrifuge", "120"),
+        new Item("Chemistry", "Sample preparation", "Laboratory Drying Oven", "CHEM004", "Hot air oven", "100"),
+        new Item("Chemistry", "Sample preparation", "Magnetic Stirrer", "CHEM005", "Hotplate stirrer", "60"),
+        new Item("Chemistry", "Measurement", "Digital pH Meter", "CHEM006", "Benchtop pH", "50"),
+        new Item("Chemistry", "Safety", "Laboratory Fume Hood", "CHEM007", "Ventilated enclosure", "150"),
+        new Item("Chemistry", "Analysis", "Titration Apparatus", "CHEM008", "Titration stand", "60"),
+        new Item("Chemistry", "Analysis", "Optical Microscope", "CHEM009", "Binocular optical", "120"),
+        new Item("Chemistry", "Sample preparation", "Laboratory Incubator", "CHEM010", "Temperature chamber", "100"),
+        new Item("Computer Science", "Computing", "Desktop Workstation", "COMP001", "Research PC", "100"),
+        new Item("Computer Science", "Computing", "Laptop", "COMP002", "Portable PC", "80"),
+        new Item("Computer Science", "Computing", "LCD Monitor", "COMP003", "Display", "40"),
+        new Item("Computer Science", "Power", "UPS Backup Unit", "COMP004", "UPS", "50"),
+        new Item("Computer Science", "Peripherals", "Multifunction Laser Printer", "COMP005", "Laser printer", "60"),
+        new Item("Computer Science", "Networking", "Ethernet Switch", "COMP006", "Network switch", "70"),
+        new Item("Computer Science", "Networking", "Wireless Router", "COMP007", "Wi-Fi router", "70"),
+        new Item("Computer Science", "Computing", "Tower Server", "COMP008", "Server", "170"),
+        new Item("Computer Science", "Peripherals", "Multimedia Projector", "COMP009", "Digital projector", "100"),
+        new Item("Computer Science", "Peripherals", "Webcam", "COMP010", "USB camera", "30"),
+        new Item("Cyber Security", "Networking", "Network Firewall Appliance", "CYBER001", "Firewall appliance", "120"),
+        new Item("Cyber Security", "Computing", "Mini Computer", "CYBER002", "Compact computing device", "80"),
+        new Item("Cyber Security", "Networking", "Wireless Network Adapter Board", "CYBER003", "Wireless adapter", "60"),
+        new Item("Cyber Security", "Networking", "Network Security Appliance", "CYBER004", "Security gateway", "130"),
+        new Item("Cyber Security", "Networking", "Managed Ethernet Switch", "CYBER005", "Managed switch", "90"),
+        new Item("Cyber Security", "Computing", "Digital Forensics Workstation", "CYBER006", "Forensic workstation", "200"),
+        new Item("Cyber Security", "Electronics", "RFID / Smart Card Reader Kit", "CYBER007", "Reader kit", "70"),
+        new Item("Cyber Security", "Networking", "Wireless Network Test Adapter", "CYBER008", "Wireless test adapter", "60"),
+        new Item("Cyber Security", "Computing", "Network Storage Server", "CYBER009", "Storage appliance", "170"),
+        new Item("Cyber Security", "Electronics", "USB Security Token Kit", "CYBER010", "USB token", "50"),
+        new Item("Electronics", "Measurement", "Digital Oscilloscope", "OSC999", "Digital bench scope", "250"),
+        new Item("Electronics", "Measurement", "Bench Oscilloscope", "OSC123456", "Bench scope", "200"),
+        new Item("Electronics", "Measurement", "Digital Multimeter", "DM123456", "Handheld DMM", "80"),
+        new Item("Electronics", "Power", "Bench DC Power Supply", "ELEC004", "DC bench supply", "100"),
+        new Item("Electronics", "Electronics", "Solderless Breadboard", "ELEC005", "Prototyping board", "25"),
+        new Item("Electronics", "Electronics", "FPGA Development Board", "ELEC006", "FPGA board", "180"),
+        new Item("Electronics", "Measurement", "USB Logic Analyzer", "ELEC007", "Logic capture", "100"),
+        new Item("Electronics", "Fabrication", "Soldering Station", "ELEC008", "Bench soldering", "70"),
+        new Item("Electronics", "Measurement", "Digital Signal Oscilloscope", "ELEC009", "Signal scope", "200"),
+        new Item("Electronics", "Fabrication", "Bench Drill Press", "ELEC010", "Bench drill", "100"),
+        new Item("Mechanical", "Fabrication", "Lathe Machine", "MECH001", "Metal lathe", "250"),
+        new Item("Mechanical", "Fabrication", "Milling Machine", "MECH002", "Mill", "300"),
+        new Item("Mechanical", "Fabrication", "Bench Drill Press", "MECH003", "Drill press", "100"),
+        new Item("Mechanical", "Fabrication", "Bench Grinder", "MECH004", "Grinder", "80"),
+        new Item("Mechanical", "Fabrication", "CNC Machining Center", "MECH005", "CNC center", "500"),
+        new Item("Mechanical", "Fabrication", "Hydraulic Press", "MECH006", "Hydraulic press", "200"),
+        new Item("Mechanical", "Fabrication", "Air Compressor", "MECH007", "Air compressor", "100"),
+        new Item("Mechanical", "Fabrication", "Welding Machine", "MECH008", "Welding unit", "150"),
+        new Item("Mechanical", "Fabrication", "Bench Vise", "MECH009", "Bench vise", "40"),
+        new Item("Mechanical", "Measurement", "Digital Vernier Caliper", "MECH010", "Digital caliper", "40"),
+        new Item("Robotics", "Prototyping", "Robotic Arm Training Kit", "ROBO001", "Robotic arm", "150"),
+        new Item("Robotics", "Electronics", "Arduino Microcontroller Board", "ROBO002", "Arduino-compatible", "50"),
+        new Item("Robotics", "Computing", "Raspberry Pi Single-board Computer", "ROBO003", "Single-board PC", "70"),
+        new Item("Robotics", "Fabrication", "3D Printer", "ROBO004", "FDM", "180"),
+        new Item("Robotics", "Prototyping", "Quadcopter Drone", "ROBO005", "Quadcopter", "200"),
+        new Item("Robotics", "Prototyping", "Mobile Robot Platform", "ROBO006", "Mobile robot", "150"),
+        new Item("Robotics", "Electronics", "Camera Module", "ROBO007", "Imaging module", "50"),
+        new Item("Robotics", "Computing", "Embedded AI Computing Board", "ROBO008", "Embedded compute", "150"),
+        new Item("Robotics", "Electronics", "Servo Motor Kit", "ROBO009", "Servo kit", "60"),
+        new Item("Robotics", "Prototyping", "Humanoid Robot", "ROBO010", "Humanoid platform", "250")
+    );
+    private DemoEquipmentCatalog() {}
+}

@@ -20,12 +20,14 @@ export interface HeatmapCell {
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
+const isUsage = (status: string) => ["APPROVED", "IN_USE", "COMPLETED"].includes(status);
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export async function getHourlyHeatmap(): Promise<HeatmapCell[]> {
   const bookings = await listBookings();
   const counts = new Map<string, number>();
   for (const b of bookings) {
+    if (!isUsage(b.status)) continue;
     const d = new Date(b.startTime);
     if (isNaN(d.getTime())) continue;
     const key = `${DAY_NAMES[d.getDay()]}|${pad(d.getHours())}:00`;
@@ -41,6 +43,7 @@ export async function getDailyHeatmap(): Promise<HeatmapCell[]> {
   const bookings = await listBookings();
   const counts = new Map<string, number>();
   for (const b of bookings) {
+    if (!isUsage(b.status)) continue;
     const d = new Date(b.startTime);
     if (isNaN(d.getTime())) continue;
     const week = `Week ${Math.ceil(d.getDate() / 7)}`;
@@ -73,6 +76,7 @@ export async function getBookingDensityHeatmap(): Promise<HeatmapCell[]> {
   const names = new Map(heat.map((h) => [h.equipmentId, h.equipmentName]));
   const counts = new Map<string, number>();
   for (const b of bookings) {
+    if (!isUsage(b.status)) continue;
     const d = new Date(b.startTime);
     if (isNaN(d.getTime())) continue;
     const key = `${pad(d.getHours())}:00|${names.get(b.equipmentId) ?? `#${b.equipmentId}`}`;
