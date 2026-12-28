@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Search } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
@@ -56,6 +56,7 @@ function EquipmentPage() {
   const { asset } = Route.useSearch();
   const [q, setQ] = useState(asset ?? "");
   const [page, setPage] = useState(1);
+  useEffect(() => { setQ(asset ?? ""); setPage(1); }, [asset]);
   const [status, setStatus] = useState("all");
   const [departmentId, setDepartmentId] = useState("all");
   const [categoryId, setCategoryId] = useState("all");
