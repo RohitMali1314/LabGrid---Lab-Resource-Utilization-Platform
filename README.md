@@ -1,365 +1,263 @@
-# Lab Resource Utilization Platform
-
-A full-stack web application for managing laboratory resources, equipment bookings, maintenance workflows, user roles, billing, notifications, and utilization analytics for educational and research institutions.
-
-The platform helps institutions manage laboratory equipment, schedule shared resources, monitor equipment utilization, handle maintenance and calibration workflows, manage booking and approval processes, and generate data-driven resource utilization insights through a centralized dashboard.
-
----
-
-## Features
-
-### Authentication & Authorization
-
-- JWT-based Authentication
-- Google OAuth2 Login
-- Role-Based Access Control (RBAC)
-- Secure Login & Registration
-- BCrypt Password Encryption
-- Protected REST APIs
-- Method-Level Authorization
-- User Profile Management
-
-### User & Institution Management
-
-- Student Management
-- Researcher Management
-- Lab Technician Management
-- Lab Manager Management
-- Department Head Management
-- Institution Administrator Management
-- System Administrator Management
-- Department Management
-- Institution Management
-- Role-Based Permissions
-
-### Equipment Management
-
-- Add Equipment
-- Update Equipment
-- Delete Equipment
-- Equipment Categories
-- Equipment Availability Tracking
-- Equipment Status Management
-- Equipment Details
-- Hourly Equipment Rental Rate
-- Equipment Utilization Tracking
-- Maintenance & Calibration Information
-
-### Booking Management
-
-- Equipment Booking
-- Booking Approval
-- Booking Rejection
-- Booking Cancellation
-- Mark Equipment In Use
-- Complete Booking
-- No-Show Management
-- Booking History
-- Booking Status Tracking
-- Booking Cost Estimation
-- Equipment Availability Checking
-
-### Maintenance & Calibration
-
-- Maintenance Request Management
-- Work Order Management
-- Preventive Maintenance
-- Corrective Maintenance
-- Emergency Maintenance
-- Calibration Tracking
-- Calibration Due Notifications
-- Calibration Overdue Notifications
-- Maintenance Due Notifications
-- Maintenance Overdue Notifications
-- Technician Assignment
-- Equipment Downtime Tracking
-- Maintenance History
-
-### Billing & Cost Allocation
-
-- Booking-Based Billing
-- Equipment Hourly Rate Calculation
-- Invoice Generation
-- Billing Status Management
-- Payment Status Tracking
-- Cost Allocation
-- Department-wise Cost Allocation
-- Bill Splitting
-- Allocation Approval
-- Allocation Payment
-- Cost Recovery Workflow
-
-### Notifications
-
-- Real-Time Notifications
-- Booking Notifications
-- Maintenance Notifications
-- Calibration Notifications
-- Notification Bell
-- Unread Notification Count
-- Notification Dropdown
-- Notification History
-- Mark Notification as Read
-- Delete Notification
-- Real-Time Toast Notifications
-- Email Notifications
+<div align="center">
 
-### Analytics & Dashboard
+# LabGrid
 
-- Equipment Utilization Dashboard
-- Department Statistics
-- Institution Statistics
-- Booking Analytics
-- Booking Density
-- Monthly Heatmaps
-- Utilization Analytics
-- Equipment Usage Analysis
-- Demand Analysis
-- Cost Analysis
-- Maintenance Analytics
-- Weekly Utilization Reports
-- Live Equipment Status
+### Lab Resource Utilization Platform
 
-### Reports & Audit
+**Book smarter. Utilize better.**
 
-- Audit Logs
-- Equipment Utilization Reports
-- Booking Reports
-- Maintenance Reports
-- Cost Reports
-- Department Resource Usage Reports
-- Analytics Reports
-- CSV / Export Support
+A full-stack laboratory management platform that connects equipment discovery, reservations, approvals, maintenance, utilization analytics and institutional billing in one workspace.
 
----
+[![Java 17](https://img.shields.io/badge/Java-17-E76F00?style=flat-square)](Backend/Lab-Resource-Utilization-Platform/pom.xml)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?style=flat-square)](Backend/Lab-Resource-Utilization-Platform/pom.xml)
+[![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square)](package.json)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-336791?style=flat-square)](DEPLOYMENT.md)
+[![LabGrid CI](https://github.com/RohitMali1314/LabGrid---Lab-Resource-Utilization-Platform/actions/workflows/labgrid-ci.yml/badge.svg)](https://github.com/RohitMali1314/LabGrid---Lab-Resource-Utilization-Platform/actions/workflows/labgrid-ci.yml)
 
-# Development Milestones
+**[Live application](https://lab-grids.vercel.app/)** · **[Interactive role preview](https://lab-grids.vercel.app/#role-demo)** · **[Create an account](https://lab-grids.vercel.app/register)** · **[Backend health](https://labgrid-api.onrender.com/api/health)**
 
-The project was developed incrementally over an 8-week implementation plan. Each milestone focused on completing a major group of platform capabilities before moving to the next stage.
+Developed as part of my **Infosys Springboard Internship** and subsequently enhanced into a deployed portfolio project.
 
-## Week 1 — Project Initialization & Architecture
+</div>
 
-### Completed
+## The problem
 
-- Defined project objectives and laboratory resource workflows.
-- Designed the overall system architecture.
-- Designed PostgreSQL database structure.
-- Created Spring Boot backend structure.
-- Initialized React + Vite frontend.
-- Configured frontend-backend communication.
-- Established Git/GitHub project structure.
-- Created initial entities, repositories, services and controllers.
-- Designed role-based application structure.
+Shared laboratory equipment is often managed through spreadsheets, handwritten registers or disconnected booking tools. This can lead to conflicting reservations, idle equipment, missed maintenance, unclear approval authority and limited visibility into operating costs.
 
-### Milestone Result
+LabGrid brings the full workflow into one application. Students and researchers can request access to instruments; technicians and managers can coordinate their availability and maintenance; institutional teams can review utilization, billing and reports.
 
-Core project architecture and development environment successfully established.
+## Problems mapped to solutions
 
----
+| Problem | LabGrid solution |
+| :--- | :--- |
+| Equipment discovery across multiple laboratories | Searchable inventory with equipment photographs, categories, serial numbers, status and hourly rates |
+| Conflicting schedules and manual approvals | Booking calendar, server-side overlap validation, requests, approvals and status tracking |
+| Equipment misidentification | Downloadable QR asset labels linked to equipment records |
+| Missed maintenance and calibration | Maintenance work orders, technician assignments, due-date tracking and calibration views |
+| Limited visibility into resource usage | Booking-density heatmaps, utilization trends, peak-hour and departmental analytics |
+| Unclear billing and resource-sharing costs | Booking-based invoices, cost allocation, shared-resource workflows and payment-status records |
+| Different responsibilities across a campus | Seven role-specific workspaces and backend-enforced access controls |
+| Difficult operational reporting | Equipment, bookings and maintenance exports in CSV, Excel and PDF |
 
-## Week 2 — Authentication, RBAC & Core Equipment
+## Equipment catalogue
 
-### Completed
+The demo catalogue contains **60 illustrative equipment records across six laboratory categories**: Chemistry, Computer Science, Cyber Security, Electronics, Mechanical and Robotics. The catalogue uses the original serial-labelled equipment images in this repository.
 
-- Implemented JWT authentication.
-- Implemented BCrypt password encryption.
-- Implemented Spring Security.
-- Implemented role-based authorization.
-- Added multiple user roles.
-- Implemented login and registration.
-- Integrated Google OAuth login.
-- Developed equipment inventory management.
-- Implemented equipment categories.
-- Implemented equipment availability/status tracking.
-- Started core booking workflow.
+<table>
+<tr>
+<td align="center"><img src="public/equipment/CHEM005.jpg" alt="Magnetic stirrer, asset CHEM005" width="175" /><br/><b>Magnetic stirrer</b><br/><sub>CHEM005</sub></td>
+<td align="center"><img src="public/equipment/COMP005.jpg" alt="Multifunction laser printer, asset COMP005" width="175" /><br/><b>Multifunction laser printer</b><br/><sub>COMP005</sub></td>
+<td align="center"><img src="public/equipment/ROBO004.jpg" alt="3D printer, asset ROBO004" width="175" /><br/><b>3D printer</b><br/><sub>ROBO004</sub></td>
+</tr>
+</table>
 
-### Milestone Result
+> The public workspace uses fictional institution and sample laboratory data. Equipment descriptions, rates and demo invoices are illustrative, not verified institutional purchasing records or commercial invoices.
 
-Authentication, authorization, equipment inventory and basic booking functionality became operational.
+## Seven role-based workspaces
 
----
+| Role | Primary responsibilities |
+| :--- | :--- |
+| Student | Browse equipment, request bookings, track personal reservations and utilization |
+| Researcher | Reserve instruments for experiments, monitor booking history and waitlists |
+| Lab Technician | Coordinate equipment usage, update booking states and handle maintenance/calibration |
+| Lab Manager | Review reservations, manage lab operations, monitor utilization and export reports |
+| Department Head | Review departmental demand, approve requests and examine analytics and costs |
+| Institution Admin | Manage institution users and equipment, resource sharing, billing and cost allocations |
+| System Admin | Administer users, approve privileged role requests and oversee system operations |
 
-## Week 3 — Booking & Resource Utilization
+**How to explore:** the [public role preview](https://lab-grids.vercel.app/#role-demo) demonstrates all seven workflows without requiring an account or granting staff privileges. For real authenticated access, register as a Student or Researcher. Other roles can be requested during registration, but approval by a System Admin is required before those privileges are assigned. The user must sign in again after an approved role change.
 
-### Completed
+## How a booking works
 
-- Implemented complete equipment booking workflow.
-- Added booking creation.
-- Added booking approval/rejection.
-- Added booking status management.
-- Implemented equipment availability checking.
-- Added booking history.
-- Implemented booking-related role permissions.
-- Added equipment utilization tracking.
-- Started dashboard analytics.
-
-### Milestone Result
-
-The core resource reservation and utilization workflow became functional.
-
----
-
-## Week 4 — Analytics, Heatmaps & Resource Sharing
-
-### Completed
-
-- Implemented utilization analytics.
-- Added booking density analysis.
-- Added department-level statistics.
-- Implemented utilization heatmaps.
-- Added monthly booking heatmap.
-- Implemented demand analysis where backend support was available.
-- Added equipment utilization insights.
-- Improved dashboard visualizations.
-- Implemented resource-sharing related workflows where supported.
-
-### Milestone Result
-
-The platform started providing meaningful utilization and resource-allocation insights.
-
----
-
-## Week 5 — Maintenance & Calibration
-
-### Completed
-
-- Implemented maintenance management.
-- Added maintenance requests.
-- Added work order management.
-- Added maintenance status tracking.
-- Added preventive/corrective/emergency maintenance types.
-- Added technician assignment.
-- Added maintenance scheduling.
-- Added equipment downtime tracking.
-- Implemented calibration tracking.
-- Added calibration due/overdue logic.
-
-### Milestone Result
-
-Equipment lifecycle, maintenance and calibration management became integrated into the platform.
-
----
-
-## Week 6 — Billing, Cost Allocation & Notifications
-
-### Completed
-
-- Implemented equipment hourly-rate management.
-- Added booking cost estimation.
-- Implemented billing module.
-- Implemented cost allocation.
-- Added bill splitting and allocation workflows.
-- Added payment/cancellation status handling.
-- Implemented notification database storage.
-- Implemented Kafka-based notification event processing.
-- Added Spring WebSocket + STOMP communication.
-- Added real-time booking notifications.
-- Added maintenance notifications.
-- Added calibration notifications.
-- Integrated email notification support.
-
-### Milestone Result
-
-The platform achieved an end-to-end workflow connecting booking, cost calculation, billing, maintenance and real-time notifications.
-
----
-
-## Week 7 — Integration & Testing
-
-### Completed
-
-- Integrated frontend and backend modules.
-- Tested authentication and role-based access.
-- Tested equipment management.
-- Tested booking workflows.
-- Tested maintenance workflows.
-- Tested billing and cost allocation.
-- Tested analytics APIs.
-- Tested notification APIs.
-- Tested Kafka notification processing.
-- Tested WebSocket real-time notifications.
-- Tested PostgreSQL database operations.
-- Fixed API authorization issues.
-- Fixed frontend/backend integration issues.
-- Improved error handling and loading states.
-
-### Milestone Result
-
-Major platform modules were integrated and tested together as a single application.
-
----
-
-## Week 8 — Final Testing, Optimization & Documentation
-
-### Completed
-
-- Performed end-to-end workflow testing.
-- Verified role-wise access permissions.
-- Fixed duplicate API calls and duplicate notification handling.
-- Improved frontend UI responsiveness.
-- Fixed analytics and heatmap issues.
-- Verified real-time notification flow.
-- Verified Kafka and Docker infrastructure.
-- Performed application stability testing.
-- Improved project documentation.
-- Prepared README and project documentation.
-- Prepared final project demonstration.
-
-### Milestone Result
-
-The Lab Resource Utilization Platform reached an integrated, tested and demonstration-ready stage.
-
----
-
-# Complete System Workflow
-
-```text
-User Login
-    │
-    ▼
-JWT / Google OAuth Authentication
-    │
-    ▼
-Role-Based Dashboard
-    │
-    ├── Equipment Management
-    │
-    ├── Equipment Booking
-    │        │
-    │        ▼
-    │   Approval Workflow
-    │        │
-    │        ▼
-    │   Equipment Usage
-    │
-    ├── Maintenance
-    │        │
-    │        ▼
-    │   Calibration
-    │
-    ├── Billing
-    │        │
-    │        ▼
-    │   Cost Allocation
-    │
-    └── Analytics
-             │
-             ▼
-       Utilization Insights
-
-
+```mermaid
+flowchart LR
+    A[Browse equipment] --> B[Request a time slot]
+    B --> C[Validate availability and conflicts]
+    C --> D[Pending]
+    D -->|Authorized approval| E[Approved]
+    D -->|Reject| F[Rejected]
+    D -->|Cancel| G[Cancelled]
+    E -->|Start session| H[In use]
+    E -->|Mark no-show| I[No-show]
+    E -->|Cancel| G
+    H -->|Complete session| J[Completed]
+    J --> K[Record actual usage and attempt invoice generation]
 ```
 
-## LabGrid 2.0
+The backend validates the requested time range and checks existing reservations within a transaction. A pessimistic write lock on the equipment record serializes booking creation for the same instrument. Conflicting requests return HTTP `409 Conflict`. Usage tracking and invoice generation are connected to the completion workflow.
 
-- 60 illustrative equipment entries across six labs, using the original serial-labelled photos. Names describe the pictured equipment types; model descriptions and rates are demo values, not recovered institutional purchasing records.
-- Existing demo rows are repaired in place and missing catalogue entries are seeded when `LABGRID_DEMO_ENABLED=true`. Bookings and existing IDs are retained; no inventory is deleted.
-- Equipment filters, pagination, locally generated downloadable QR asset labels, and an interactive month-view booking calendar.
-- Real booking density heatmaps and 30-calendar-day booking trends, plus existing role-protected reports; invoice preview supports browser Print / Save PDF.
-- Public role workflow preview illustrates all seven role experiences without granting privileges. Student and researcher registration provides real role-specific access. The remaining five roles can be requested during registration, but users retain Student privileges until a system administrator independently verifies identity and approves the request from User Management. Role changes require a fresh login. The public workspace remains sample-data only.
+## System architecture
 
-### Free-tier server readiness
+```mermaid
+flowchart TD
+    U[Students, researchers and authorized staff] --> F[React + TypeScript / TanStack Start]
+    F -->|HTTPS REST + JWT| A[Spring Boot REST API]
+    A --> S[Spring Security / role-based authorization]
+    S --> L[Service layer / workflow logic]
+    L --> R[Spring Data JPA / Hibernate]
+    R --> D[(PostgreSQL / Neon)]
+    L --> N[Persisted notifications]
+    N -->|WebSocket / STOMP| F
+    L -. Optional event processing .-> K[Apache Kafka]
+    L -. Optional configured delivery .-> M[Email / SMS integrations]
+```
 
-The Render Java service can sleep after inactivity. The authentication screens start a read-only `GET /api/ready` probe when opened and wait for application and PostgreSQL readiness (up to five minutes). Concurrent requests share the same readiness check; login/registration is sent only once after readiness. There is no scheduled keepalive or paid hosting requirement.
+The Java backend follows a layered structure, with controllers, DTOs, services, repositories, entities and security configuration. The frontend uses file-based routing, service modules for HTTP requests, reusable UI components and role-specific navigation.
 
-Run the readiness regression tests with `node --experimental-strip-types --test tests/backend-readiness.test.mjs` (Node 22+).
+## Technology stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| Frontend | React 19, TypeScript, Vite, TanStack Start / Router, Tailwind CSS 4, Radix UI |
+| Data visualization & UI | Recharts, booking calendar, QRCode, Lucide icons |
+| API & business logic | Java 17, Spring Boot 3.5.16, REST APIs, Bean Validation |
+| Authentication | Spring Security, JWT (JJWT), BCrypt; optional Google Sign-In |
+| Persistence | PostgreSQL, Spring Data JPA, Hibernate |
+| Notifications | Database-backed notifications, WebSocket / STOMP; optional Kafka, SMTP and Twilio |
+| Reports | CSV, Apache POI (Excel), iText (PDF); browser print / PDF for invoice previews |
+| Testing & build | JUnit / Spring Boot Test, Spring Security Test, Node test runner, Maven, npm |
+| Deployment | Vercel (frontend), Render (Dockerized backend), Neon (PostgreSQL), GitHub Actions (CI) |
+
+The hosted free-tier configuration does not require Kafka, email, SMS or Google Sign-In. Those integrations require their own service configuration; they should not be assumed to be active in the public demo.
+
+## Selected REST API endpoints
+
+| Method | Endpoint | Purpose |
+| :--- | :--- | :--- |
+| `GET` | `/api/health` | Application health |
+| `GET` | `/api/ready` | Backend and database readiness |
+| `POST` | `/api/auth/register` | Register an account or request a role |
+| `POST` | `/api/auth/login` | Authenticate and obtain a LabGrid JWT |
+| `GET` | `/api/auth/me` | Retrieve the signed-in user |
+| `GET` | `/api/equipment` | Browse authenticated inventory |
+| `POST` | `/api/bookings` | Request an equipment booking |
+| `GET` | `/api/bookings/my-bookings` | View personal bookings |
+| `PUT` | `/api/bookings/{id}/approve` | Approve a request (authorized roles) |
+| `PUT` | `/api/bookings/{id}/complete` | Complete an active equipment session |
+| `GET` | `/api/analytics/heatmap/monthly` | Monthly booking heatmap |
+| `GET` | `/api/utilization/summary` | Utilization summary |
+| `GET` | `/api/maintenance` | View maintenance records (authorized roles) |
+| `GET` | `/api/reports/export/equipment/pdf` | Export equipment PDF (authorized roles) |
+| `GET` | `/api/billing` | Review billing records (authorized roles) |
+| `PUT` | `/api/users/{id}/role-request` | Admin review of a privileged role request |
+
+Protected endpoints require `Authorization: Bearer <JWT>` and the appropriate role. See the [backend controllers](Backend/Lab-Resource-Utilization-Platform/src/main/java/com/project/Lab/Resource/Utilization/Platform/controller) for the full API implementation.
+
+## Repository structure
+
+```text
+LabGrid---Lab-Resource-Utilization-Platform/
+├── src/
+│   ├── routes/                      # Public pages and role-specific workspaces
+│   ├── components/                  # Tables, calendars, QR labels, charts, UI
+│   ├── services/                    # REST requests and backend-readiness logic
+│   ├── hooks/                       # Data fetching and reusable hooks
+│   └── lib/                         # Authentication, permissions, theme, utilities
+├── public/equipment/                # Equipment photographs
+├── Backend/Lab-Resource-Utilization-Platform/
+│   ├── src/main/java/               # Spring Boot application and backend layers
+│   ├── src/main/resources/          # Environment-driven application config
+│   ├── src/test/java/               # Backend regression and smoke tests
+│   ├── Dockerfile
+│   ├── pom.xml
+│   └── .env.example
+├── tests/backend-readiness.test.mjs # Frontend readiness regression tests
+├── .github/workflows/labgrid-ci.yml # Build and PostgreSQL-backed CI
+├── .env.example                     # Frontend configuration template
+├── render.yaml                      # Render deployment blueprint
+└── DEPLOYMENT.md                    # Hosting and configuration notes
+```
+
+## Run locally
+
+Prerequisites: Java 17, Maven (or the included Maven wrapper), Node.js 22+, npm and a PostgreSQL instance. Create a local `labgrid` database and a database role with permission to create and modify the application's tables.
+
+Clone the repository:
+
+```bash
+git clone https://github.com/RohitMali1314/LabGrid---Lab-Resource-Utilization-Platform.git
+cd LabGrid---Lab-Resource-Utilization-Platform
+```
+
+### 1. Start the backend
+
+In a terminal, set your own values using the [backend environment template](Backend/Lab-Resource-Utilization-Platform/.env.example). Spring Boot reads process environment variables; copying an `.env` file alone does not load them automatically.
+
+| Variable | Purpose |
+| :--- | :--- |
+| `DB_URL` | JDBC PostgreSQL URL, e.g. `jdbc:postgresql://localhost:5432/labgrid` |
+| `DB_USER` | Your database role |
+| `DB_PASSWORD` | Your database role's private password |
+| `JWT_SECRET` | Newly generated random signing secret, at least 32 bytes |
+| `FRONTEND_ORIGINS` | Allowed frontend origin, e.g. `http://localhost:5173` |
+| `LABGRID_DEMO_ENABLED` | Set to `true` to initialize the fictional institute and demo inventory |
+| `LABGRID_ADMIN_EMAIL`, `LABGRID_ADMIN_PASSWORD` | Optional private demo-admin bootstrap configuration; do not publish |
+| `LABGRID_KAFKA_ENABLED`, `LABGRID_EMAIL_ENABLED` | Leave `false` unless those integrations are configured |
+
+Once your environment is configured, launch the service:
+
+```bash
+cd Backend/Lab-Resource-Utilization-Platform
+./mvnw spring-boot:run
+```
+
+On Windows PowerShell, use `.\mvnw.cmd spring-boot:run` instead. The backend uses port `8080` by default. Check `http://localhost:8080/api/ready` before signing in.
+
+### 2. Start the frontend
+
+Open another terminal from the repository root:
+
+```bash
+cp .env.example .env.local
+npm ci
+npm run dev -- --port 5173
+```
+
+On Windows, `Copy-Item .env.example .env.local` replaces the `cp` command. Set `VITE_API_BASE_URL=http://localhost:8080` in `.env.local`, with no trailing slash. Open [http://localhost:5173](http://localhost:5173).
+
+If Google Sign-In is desired, configure matching `VITE_GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_ID` values on the frontend and backend, respectively. No OAuth client is required for email-and-password login.
+
+### 3. Run checks
+
+```bash
+# Frontend — run from the root
+npm ci
+node --experimental-strip-types --test tests/backend-readiness.test.mjs
+npm run build
+
+# Backend — with PostgreSQL and the backend environment configured
+cd Backend/Lab-Resource-Utilization-Platform
+./mvnw test
+```
+
+The [LabGrid CI workflow](.github/workflows/labgrid-ci.yml) runs the Vercel-targeted frontend build, readiness regression tests, the PostgreSQL-backed Spring Boot tests, and Maven packaging. Backend tests cover deployment smoke behaviour, JWT handling and the demo catalogue. Workflow status is visible in the CI badge above.
+
+## Deployment and engineering notes
+
+| Service | Platform | URL |
+| :--- | :--- | :--- |
+| Frontend | Vercel | [lab-grids.vercel.app](https://lab-grids.vercel.app/) |
+| Java backend | Render | [Health](https://labgrid-api.onrender.com/api/health) · [Readiness](https://labgrid-api.onrender.com/api/ready) |
+| Database | Neon PostgreSQL | Private connection configured in the backend environment |
+
+The free Render backend may sleep after inactivity. LabGrid starts a read-only readiness probe on authentication screens and waits for the application and database to be ready before submitting login or registration. Concurrent auth requests share the readiness check; there is no scheduled paid keepalive. Initial startup may take a few minutes.
+
+See [DEPLOYMENT.md](DEPLOYMENT.md) for deployment settings. The public deployment is a portfolio demonstration, not an institution's production management system.
+
+## Security & configuration
+
+- Spring Security checks authentication and role permissions at the API level; frontend visibility is not a substitute for authorization.
+- Passwords are hashed with BCrypt and the JWT signing key is supplied through server-side environment variables. Privileged role assignment requires an administrator's approval.
+- CORS origins are explicitly configured, and the backend database is not exposed to the browser.
+- Keep real passwords, signing keys, database URLs containing credentials and private admin details in local environment variables or the hosting platform's secret settings. Commit only template files, not personal `.env` files.
+- For a production deployment, review tenant-level authorization, database migrations, audit coverage, secret rotation, monitoring and backup policies before using real institutional data.
+
+## Project journey
+
+LabGrid began as an eight-week internship project exploring how shared scientific equipment could be managed through a centralized application. I developed the core Java backend and integrated it with the React frontend, then extended the platform with role-specific workflows, richer equipment discovery, calendar and reporting features, and cloud deployment.
+
+The project helped me deepen my understanding of REST API design, database relationships, concurrency control, Spring Security, frontend-backend integration, automated testing and real-world deployment challenges.
+
+**Author:** [Rohit Bhatu Mali](https://github.com/RohitMali1314) · Infosys Springboard Internship Project
+
+Feedback, suggestions and issue reports are welcome through [GitHub Issues](https://github.com/RohitMali1314/LabGrid---Lab-Resource-Utilization-Platform/issues).
