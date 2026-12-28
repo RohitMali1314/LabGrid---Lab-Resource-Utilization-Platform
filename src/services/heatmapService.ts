@@ -46,6 +46,8 @@ export async function getDailyHeatmap(): Promise<HeatmapCell[]> {
     if (!isUsage(b.status)) continue;
     const d = new Date(b.startTime);
     if (isNaN(d.getTime())) continue;
+    const now = new Date();
+    if (d.getFullYear() !== now.getFullYear() || d.getMonth() !== now.getMonth()) continue;
     const week = `Week ${Math.ceil(d.getDate() / 7)}`;
     const key = `${DAY_NAMES[d.getDay()]}|${week}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -73,7 +75,7 @@ export async function getDepartmentHeatmap(): Promise<HeatmapCell[]> {
 /** Booking density: equipment (y) x hour of day (x), derived from real bookings. */
 export async function getBookingDensityHeatmap(): Promise<HeatmapCell[]> {
   const [bookings, heat] = await Promise.all([listBookings(), getEquipmentHeatmapData()]);
-  const names = new Map(heat.map((h) => [h.equipmentId, h.equipmentName]));
+  const names = new Map(heat.map((h) => [h.equipmentId, `${h.equipmentName ?? "Equipment"} (#${h.equipmentId})`]));
   const counts = new Map<string, number>();
   for (const b of bookings) {
     if (!isUsage(b.status)) continue;

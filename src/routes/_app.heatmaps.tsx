@@ -83,7 +83,7 @@ function HeatmapsPage() {
               <header className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="font-semibold">Hourly Heatmap</h3>
-                  <p className="text-xs text-muted-foreground">Bookings by hour × day</p>
+                  <p className="text-xs text-muted-foreground">Approved, active and completed booking starts by hour × day</p>
                 </div>
                 <Flame className="h-4 w-4 text-muted-foreground" />
               </header>
@@ -96,7 +96,7 @@ function HeatmapsPage() {
             <section className="rounded-xl border bg-card p-5">
               <header className="mb-4">
                 <h3 className="font-semibold">Daily Heatmap</h3>
-                <p className="text-xs text-muted-foreground">Bookings by weekday × week</p>
+                <p className="text-xs text-muted-foreground">Booking starts by weekday × week of this month</p>
               </header>
               {daily.loading ? (
                 <LoadingState />
