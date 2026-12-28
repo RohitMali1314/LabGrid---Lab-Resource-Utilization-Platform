@@ -346,3 +346,12 @@ Role-Based Dashboard
              │
              ▼
        Utilization Insights
+
+
+## LabGrid 2.0 portfolio demo
+
+- 60 illustrative equipment entries across six labs, using the original serial-labelled photos. Names describe the pictured equipment types; model descriptions and rates are demo values, not recovered institutional purchasing records.
+- Existing demo rows are repaired in place and missing catalogue entries are seeded when `LABGRID_DEMO_ENABLED=true`. Bookings and existing IDs are retained; no inventory is deleted.
+- Equipment filters, pagination, locally generated downloadable QR asset labels, and an interactive month-view booking calendar.
+- Real booking density heatmaps and 30-calendar-day booking trends, plus existing role-protected reports; invoice preview supports browser Print / Save PDF.
+- Public role workflow preview illustrates all seven role experiences without granting privileges. Actual staff access requires assigned roles. The public student registration and authorization controls are unchanged.

@@ -29,7 +29,9 @@ function AppLayout() {
   useEffect(() => {
     if (loading) return;
     if (!user) {
-      navigate({ to: "/login", replace: true });
+      // Preserve only a bounded asset ID, never an arbitrary redirect destination.
+      const asset = pathname === "/equipment" ? new URLSearchParams(window.location.search).get("asset") : null;
+      navigate({ to: "/login", search: { asset: asset && /^[A-Za-z0-9_-]{1,80}$/.test(asset) ? asset : undefined }, replace: true });
       return;
     }
     const match = ROLE_ROUTES.find((r) => pathname.startsWith(r.prefix));

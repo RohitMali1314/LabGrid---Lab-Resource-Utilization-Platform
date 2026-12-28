@@ -1,5 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Beaker, CalendarDays, Wrench, BarChart3, ShieldCheck, Boxes, Receipt, CheckCircle2 } from "lucide-react";
+import { RoleDemo } from "@/components/role-demo";
 import { useAuth, ROLE_HOME } from "@/lib/auth";
 
 export const Route = createFileRoute("/")({ component: Index });
@@ -23,10 +24,10 @@ function Index() {
             <span className="grid size-10 place-items-center rounded-xl bg-teal-700 text-white"><Beaker size={22}/></span>LabGrid
           </Link>
           <nav className="flex items-center gap-4 text-sm font-medium">
-            <a href="#features" className="hidden text-slate-600 hover:text-teal-700 md:block">Platform</a>
+            <a href="#features" className="hidden text-slate-600 hover:text-teal-700 md:block">Platform</a><a href="#role-demo" className="hidden text-slate-600 hover:text-teal-700 md:block">Role preview</a>
             {user ? <Link to={ROLE_HOME[user.role]} className="rounded-lg bg-teal-700 px-4 py-2.5 text-white">Dashboard</Link> : <>
               <Link to="/login" className="text-slate-700 hover:text-teal-700">Sign in</Link>
-              <Link to="/register" className="rounded-lg bg-teal-700 px-4 py-2.5 text-white hover:bg-teal-800">Try the demo</Link>
+              <Link to="/register" className="rounded-lg bg-teal-700 px-4 py-2.5 text-white hover:bg-teal-800">Create demo account</Link>
             </>}
           </nav>
         </div>
@@ -40,7 +41,7 @@ function Index() {
               <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-300">A shared workspace for discovering equipment, booking instrument time, coordinating approvals and understanding laboratory utilization.</p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <Link to={user ? ROLE_HOME[user.role] : "/register"} className="inline-flex items-center gap-2 rounded-xl bg-teal-400 px-5 py-3.5 font-semibold text-slate-950 hover:bg-teal-300">{user ? "Open workspace" : "Create student demo account"}<ArrowRight size={19}/></Link>
-                <a href="#features" className="rounded-xl border border-slate-500 px-5 py-3.5 font-medium hover:bg-white/10">Explore features</a>
+                <a href="#features" className="rounded-xl border border-slate-500 px-5 py-3.5 font-medium hover:bg-white/10">Explore features</a><a href="#role-demo" className="rounded-xl border border-slate-500 px-5 py-3.5 font-medium hover:bg-white/10">Preview roles</a>
               </div>
               <p className="mt-5 text-sm text-slate-300">Portfolio demo · Sample lab inventory · No real institutional data</p>
             </div>
@@ -74,6 +75,7 @@ function Index() {
             </article>)}
           </div>
         </section>
+        <RoleDemo />
         <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8">
           <div className="flex flex-col justify-between gap-5 rounded-2xl bg-white border border-slate-200 p-7 sm:flex-row sm:items-center">
             <div><h2 className="text-xl font-semibold">Explore the student workspace</h2><p className="mt-2 text-sm text-slate-600">Use fictional names and demo data. Elevated roles are assigned by administrators.</p></div>

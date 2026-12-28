@@ -32,7 +32,7 @@ export function EquipmentImage({
       decoding="async"
       onError={() => setSrc(EQUIPMENT_PLACEHOLDER)}
       className={cn(
-        "bg-muted object-cover",
+        "bg-white object-contain p-1",
         variant === "thumb"
           ? "h-12 w-12 shrink-0 rounded-md border"
           : "aspect-[16/10] w-full rounded-lg border",

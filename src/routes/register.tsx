@@ -11,11 +11,13 @@ import { Loader2, ShieldCheck } from "lucide-react";
 
 export const Route = createFileRoute("/register")({
   component: Register,
+  validateSearch: (s: Record<string, unknown>): { asset?: string } => ({ asset: typeof s.asset === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(s.asset) ? s.asset : undefined }),
   head: () => ({meta:[{title:"Create a demo account | LabGrid"}]}),
 });
 function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const { asset } = Route.useSearch();
   const [firstName,setFirstName] = useState("");
   const [lastName,setLastName] = useState("");
   const [email,setEmail] = useState("");
@@ -29,7 +31,7 @@ function Register() {
     setBusy(true);
     try { await register({firstName:firstName.trim(), lastName:lastName.trim(),email:email.trim(),password});
       toast.success("Demo account created. Sign in to explore LabGrid.");
-      navigate({to:"/login",replace:true});
+      navigate({to:"/login",search:{asset},replace:true});
     } catch(err) { toast.error(apiErrorMessage(err,"Registration failed")); } finally {setBusy(false);}
   }
   return <AuthShell title="Create a demo account" subtitle="Explore the student workspace with sample lab data.">
@@ -44,7 +46,7 @@ function Register() {
       <div className="space-y-2"><Label htmlFor="confirm">Confirm password</Label><Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)}/></div>
       <Button className="w-full" disabled={busy} type="submit">{busy&&<Loader2 className="mr-2 size-4 animate-spin"/>} {busy?"Creating account…":"Create student account"}</Button>
       {busy&&<p className="text-xs text-muted-foreground">The free backend may take a minute to wake up.</p>}
-      <p className="text-center text-sm text-muted-foreground">Already registered? <Link to="/login" className="font-medium text-primary hover:underline">Sign in</Link></p>
+      <p className="text-center text-sm text-muted-foreground">Already registered? <Link to="/login" search={{asset}} className="font-medium text-primary hover:underline">Sign in</Link></p>
     </form>
   </AuthShell>;
 }

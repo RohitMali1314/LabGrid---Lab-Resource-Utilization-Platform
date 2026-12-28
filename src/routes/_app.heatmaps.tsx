@@ -21,13 +21,14 @@ import {
 import { useApi } from "@/hooks/use-api";
 import {
   getDailyHeatmap,
+  getBookingDensityHeatmap,
   getDepartmentHeatmap,
   getEquipmentHeatmap,
   getHourlyHeatmap,
   getMonthlyHeatmapCells,
   type HeatmapCell,
 } from "@/services/heatmapService";
-import { LoadingState } from "@/components/async-state";
+import { ErrorState, LoadingState } from "@/components/async-state";
 
 export const Route = createFileRoute("/_app/heatmaps")({
   component: HeatmapsPage,
@@ -42,16 +43,7 @@ export const Route = createFileRoute("/_app/heatmaps")({
   }),
 });
 
-const HOURS = [
-  "6AM",
-  "8AM",
-  "10AM",
-  "12PM",
-  "2PM",
-  "4PM",
-  "6PM",
-  "8PM",
-];
+const HOURS = Array.from({length:24}, (_, h) => String(h).padStart(2,"0")+":00");
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 function HeatmapsPage() {
@@ -59,6 +51,7 @@ function HeatmapsPage() {
   const daily = useApi<HeatmapCell[]>(getDailyHeatmap, []);
   const equip = useApi<HeatmapCell[]>(getEquipmentHeatmap, []);
   const dept = useApi<HeatmapCell[]>(getDepartmentHeatmap, []);
+  const density = useApi<HeatmapCell[]>(getBookingDensityHeatmap, []);
   const monthly = useApi<HeatmapCell[]>(getMonthlyHeatmapCells, []);
 
   // Derive peak hours from hourly matrix.
@@ -90,38 +83,26 @@ function HeatmapsPage() {
               <header className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="font-semibold">Hourly Heatmap</h3>
-                  <p className="text-xs text-muted-foreground">Bookings by hour × day</p>
+                  <p className="text-xs text-muted-foreground">Approved, active and completed booking starts by hour × day</p>
                 </div>
                 <Flame className="h-4 w-4 text-muted-foreground" />
               </header>
               {hourly.loading ? (
                 <LoadingState />
-              ) : (
+              ) : hourly.error ? <ErrorState message={hourly.error} onRetry={hourly.reload} /> : (
                 <HeatmapGrid cells={hourly.data ?? []} xLabels={DAYS} yLabels={HOURS} />
               )}
             </section>
             <section className="rounded-xl border bg-card p-5">
               <header className="mb-4">
                 <h3 className="font-semibold">Daily Heatmap</h3>
-                <p className="text-xs text-muted-foreground">Bookings by weekday × week</p>
+                <p className="text-xs text-muted-foreground">Booking starts by weekday × week of this month</p>
               </header>
               {daily.loading ? (
                 <LoadingState />
-              ) : (
+              ) : daily.error ? <ErrorState message={daily.error} onRetry={daily.reload} /> : (
                 <HeatmapGrid cells={daily.data ?? []} />
               )}
-            </section>
-            <section className="rounded-xl border bg-card p-5">
-              <header className="mb-4">
-                <h3 className="font-semibold">Weekly Heatmap</h3>
-                <p className="text-xs text-muted-foreground">
-                  Aggregated bookings per week across months
-                </p>
-              </header>
-              <HeatmapGrid
-                cells={daily.data ?? []}
-                emptyDescription="Weekly aggregation shares the daily endpoint until a dedicated one lands."
-              />
             </section>
             <section className="rounded-xl border bg-card p-5">
               <header className="mb-4">
@@ -130,7 +111,7 @@ function HeatmapsPage() {
               </header>
               {monthly.loading ? (
                 <LoadingState />
-              ) : (
+              ) : monthly.error ? <ErrorState message={monthly.error} onRetry={monthly.reload} /> : (
                 <HeatmapGrid cells={monthly.data ?? []} />
               )}
             </section>
@@ -149,7 +130,7 @@ function HeatmapsPage() {
               </header>
               {equip.loading ? (
                 <LoadingState />
-              ) : (
+              ) : equip.error ? <ErrorState message={equip.error} onRetry={equip.reload} /> : (
                 <HeatmapGrid cells={equip.data ?? []} />
               )}
             </section>
@@ -160,7 +141,7 @@ function HeatmapsPage() {
               </header>
               {dept.loading ? (
                 <LoadingState />
-              ) : (
+              ) : dept.error ? <ErrorState message={dept.error} onRetry={dept.reload} /> : (
                 <HeatmapGrid cells={dept.data ?? []} />
               )}
             </section>
@@ -171,10 +152,7 @@ function HeatmapsPage() {
                   Booking counts by equipment × hour of day
                 </p>
               </header>
-              <HeatmapGrid
-                cells={equip.data ?? []}
-                emptyDescription="Booking-density matrix will populate once /api/analytics/heatmap/density is available."
-              />
+              {density.loading ? <LoadingState /> : density.error ? <ErrorState message={density.error} onRetry={density.reload} /> : <HeatmapGrid cells={density.data ?? []} emptyDescription="No active or completed booking activity yet." />}
             </section>
           </div>
         </TabsContent>
@@ -184,13 +162,13 @@ function HeatmapsPage() {
             title="Peak Hours Analysis"
             description="Aggregate booking volume across the day"
           >
-            {peakRows.length === 0 ? (
+            {hourly.error ? <ErrorState message={hourly.error} onRetry={hourly.reload}/> : hourly.loading ? <LoadingState/> : peakRows.length === 0 ? (
               <div className="flex h-full items-center justify-center">
                 <div className="text-center">
                   <TrendingUp className="mx-auto mb-2 h-6 w-6 text-muted-foreground" />
                   <p className="text-sm font-medium">No peak data yet</p>
                   <p className="text-xs text-muted-foreground">
-                    Wire GET /api/analytics/peak-hours to populate.
+                    Booking activity will appear when reservations are approved.
                   </p>
                 </div>
               </div>

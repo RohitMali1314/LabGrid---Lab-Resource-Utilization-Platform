@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createPortal } from "react-dom";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Banknote, CheckCircle2, IndianRupee, Layers, XCircle } from "lucide-react";
+import { Printer, Banknote, CheckCircle2, IndianRupee, Layers, XCircle } from "lucide-react";
 import { PageHeader, StatCard } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ function BillingPage() {
   const canManageBills = can(user?.role, "billing.manage");
   const canManageAllocations = can(user?.role, "costAllocation.manage");
   const [busy, setBusy] = useState<number | null>(null);
+  const [invoice, setInvoice] = useState<Billing | null>(null);
 
   const bills = useApi<Billing[]>(() => listBills(), [], { enabled: allowed });
   const allocations = useApi<CostAllocation[]>(() => listAllocations(), [], { enabled: allowed });
@@ -95,9 +97,11 @@ function BillingPage() {
       header: "",
       cell: (b) => {
         const s = (b.status ?? "").toUpperCase();
-        if (!canManageBills || s === "PAID" || s === "CANCELLED") return null;
+        const canEdit = canManageBills && s !== "PAID" && s !== "CANCELLED";
         return (
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button size="sm" variant="outline" onClick={() => setInvoice(b)}><Printer className="mr-1 size-3"/>Invoice PDF</Button>
+            {canEdit && <>
             <Button size="sm" disabled={busy === b.billId}
               onClick={() => act(b.billId, () => payInvoice(b.billId), "Invoice marked as paid.", bills.reload)}>
               Mark paid
@@ -106,6 +110,7 @@ function BillingPage() {
               onClick={() => act(b.billId, () => cancelInvoice(b.billId), "Invoice cancelled.", bills.reload)}>
               Cancel
             </Button>
+            </>}
           </div>
         );
       },
@@ -161,6 +166,18 @@ function BillingPage() {
         description="Invoices, inter-institution cost sharing and consolidated cost analysis."
       />
 
+      {invoice && typeof document !== "undefined" && createPortal(
+        <div id="labgrid-print-overlay" className="fixed inset-0 z-50 grid place-items-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-label="Invoice preview">
+          <style>{`@media print {body > * {display:none !important;} #labgrid-print-overlay {display:block !important;position:static !important;background:white !important;padding:0 !important;} #labgrid-print-invoice {width:100% !important;max-width:none !important;box-shadow:none !important;border:0 !important;} #labgrid-print-controls {display:none !important;}}`}</style>
+          <div className="max-h-[90vh] w-full max-w-lg overflow-auto rounded-xl bg-white p-6 text-slate-900 shadow-xl" id="labgrid-print-invoice">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-5"><div><p className="text-xl font-bold text-teal-800">LabGrid</p><p className="text-xs text-slate-500">Resource utilization platform · Demo invoice</p></div><p className="text-sm font-semibold">{invoice.invoiceNumber ?? "#"+invoice.billId}</p></div>
+            <dl className="mt-5 grid grid-cols-2 gap-4 text-sm">{[["Booking",invoice.bookingId ?? "—"],["Institution",invoice.institutionId ?? "—"],["Due date",dateOf(invoice.dueDate)],["Status",invoice.status ?? "—"]].map(([k,v])=><div key={k}><dt className="text-slate-500">{k}</dt><dd className="font-medium">{v}</dd></div>)}</dl>
+            <div className="my-5 space-y-3 border-y border-slate-200 py-4 text-sm">{[["Subtotal",money(invoice.subtotal)],["GST",money(invoice.gst)],["Total",money(invoice.grandTotal)]].map(([k,v])=><div key={k} className={"flex justify-between "+(k==="Total"?"border-t border-slate-200 pt-3 text-lg font-bold":"")}><span>{k}</span><span>{v}</span></div>)}</div>
+            <p className="text-xs text-slate-500">Portfolio demonstration. Not a tax invoice.</p>
+            <div id="labgrid-print-controls" className="mt-5 flex justify-end gap-2"><Button variant="outline" onClick={() => setInvoice(null)}>Close</Button><Button onClick={() => window.print()}>Print / Save PDF</Button></div>
+          </div>
+        </div>, document.body
+      )}
       <Tabs defaultValue="invoices">
         <TabsList>
           <TabsTrigger value="invoices">Invoices</TabsTrigger>
