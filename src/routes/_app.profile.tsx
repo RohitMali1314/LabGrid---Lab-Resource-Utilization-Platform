@@ -76,6 +76,7 @@ function ProfilePage() {
           />
           <Field label="Department" value={undefined} />
           <Field label="Role" value={ROLE_LABEL[user.role]} />
+          {user.requestedRole && <div className="space-y-2"><Label>Requested role</Label><p className="text-sm">{ROLE_LABEL[user.requestedRole]} <Badge variant="outline">Pending approval</Badge></p><p className="text-xs text-muted-foreground">A system administrator must verify your identity and approve access. Sign in again after approval.</p></div>}
         </div>
 
         <p className="mt-4 text-xs text-muted-foreground">

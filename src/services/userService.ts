@@ -23,6 +23,7 @@ export interface BackendUser {
   createdAt?: string;
   name?: string;
   role: BackendRole;
+  requestedRole?: Role | null;
 }
 
 /** UI-friendly user with aliases used by existing pages. */
@@ -53,6 +54,10 @@ export const getUser = (id: number) =>
 
 export const updateUser = (id: number, payload: Partial<BackendUser>) =>
   api.put<BackendUser>(`/api/users/${id}`, payload).then((r) => normalize(r.data));
+
+export const decideRoleRequest = (id: number, expectedRole: Role, approve: boolean) =>
+  api.put<BackendUser>(`/api/users/${id}/role-request`, null, { params: { expectedRole, approve } })
+    .then((r) => normalize(r.data));
 
 export const deleteUser = (id: number) =>
   api.delete<string>(`/api/users/${id}`).then((r) => r.data);

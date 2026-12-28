@@ -25,6 +25,7 @@ export interface CurrentUser {
   email: string;
   phone: string | null;
   role: Role;
+  requestedRole?: Role | null;
 }
 
 export interface RegisterPayload {
@@ -34,6 +35,7 @@ export interface RegisterPayload {
   password: string;
   phone?: string;
   roleId?: number;
+  requestedRole?: Role;
   /** Send either an existing institutionId… */
   institutionId?: number;
   /** …or a new institution name — the backend creates it if it does not exist. */
@@ -47,7 +49,8 @@ export const login = async (email: string, password: string) => {
 
 export const register = async (payload: RegisterPayload) => {
   await ensureBackendReady();
-  return api.post<AuthResponse>("/api/auth/register", payload, { timeout: 90000 }).then((r) => r.data);
+  const path = payload.requestedRole && payload.requestedRole !== "STUDENT" ? "/api/auth/register-role" : "/api/auth/register";
+  return api.post<AuthResponse>(path, payload, { timeout: 90000 }).then((r) => r.data);
 };
 
 /** POST /api/auth/google — backend verifies the Google ID token and returns the LabGrid JWT. */

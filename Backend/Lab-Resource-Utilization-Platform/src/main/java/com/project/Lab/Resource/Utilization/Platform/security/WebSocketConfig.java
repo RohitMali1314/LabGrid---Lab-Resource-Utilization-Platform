@@ -51,7 +51,8 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
                         String token = header.substring(7);
                         String email = jwt.extractEmail(token);
                         var user = details.loadUserByUsername(email);
-                        if (!user.isEnabled() || !jwt.isTokenValid(token, user.getUsername())) throw new AccessDeniedException("Authentication required");
+                        if (!user.isEnabled() || !jwt.isTokenValid(token, user.getUsername()) ||
+                                user.getAuthorities().stream().noneMatch(a -> a.getAuthority().equals("ROLE_" + jwt.extractRole(token)))) throw new AccessDeniedException("Authentication required");
                         accessor.setUser(new UsernamePasswordAuthenticationToken(user, null, user.getAuthorities()));
                     } catch (RuntimeException ex) { throw new AccessDeniedException("Authentication required"); }
                 } else if (command == StompCommand.SUBSCRIBE) {
