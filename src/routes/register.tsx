@@ -45,7 +45,7 @@ function Register() {
       <div className="space-y-2"><Label htmlFor="password">Password</Label><Input id="password" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={e=>setPassword(e.target.value)}/></div>
       <div className="space-y-2"><Label htmlFor="confirm">Confirm password</Label><Input id="confirm" type="password" autoComplete="new-password" required value={confirm} onChange={e=>setConfirm(e.target.value)}/></div>
       <Button className="w-full" disabled={busy} type="submit">{busy&&<Loader2 className="mr-2 size-4 animate-spin"/>} {busy?"Creating account…":"Create student account"}</Button>
-      {busy&&<p className="text-xs text-muted-foreground">The free backend may take a minute to wake up.</p>}
+      {busy&&<p className="text-xs text-muted-foreground">Checking server readiness before creating your account. Please keep this page open.</p>}
       <p className="text-center text-sm text-muted-foreground">Already registered? <Link to="/login" search={{asset}} className="font-medium text-primary hover:underline">Sign in</Link></p>
     </form>
   </AuthShell>;
