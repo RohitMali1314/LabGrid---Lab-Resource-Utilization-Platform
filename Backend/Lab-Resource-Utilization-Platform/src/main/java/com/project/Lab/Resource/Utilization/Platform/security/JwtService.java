@@ -2,137 +2,48 @@ package com.project.Lab.Resource.Utilization.Platform.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
 @Service
 public class JwtService {
+    private final SecretKey signingKey;
+    private static final long EXPIRATION_MS = 24L * 60 * 60 * 1000;
 
-    private static final String SECRET_KEY =
-            "LabResourceUtilizationPlatformSecretKey123456789";
-
-    private static final long JWT_EXPIRATION =
-            1000L * 60 * 60 * 24; // 24 Hours
-
-    // ==========================================================
-    // GENERATE TOKEN
-    // ==========================================================
+    public JwtService(@Value("${labgrid.jwt.secret}") String secret) {
+        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+            throw new IllegalStateException("JWT_SECRET must contain at least 32 bytes");
+        }
+        signingKey = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public String generateToken(String email) {
-
-        return generateToken(new HashMap<>(), email);
-
+        return generateToken(Map.of(), email);
     }
 
-    public String generateToken(
-            Map<String, Object> extraClaims,
-            String email
-    ) {
-
-        return Jwts.builder()
-
-                .setClaims(extraClaims)
-
-                .setSubject(email)
-
-                .setIssuedAt(new Date())
-
-                .setExpiration(
-                        new Date(
-                                System.currentTimeMillis() + JWT_EXPIRATION
-                        )
-                )
-
-                .signWith(
-                        SignatureAlgorithm.HS256,
-                        SECRET_KEY
-                )
-
-                .compact();
+    public String generateToken(Map<String, Object> extraClaims, String email) {
+        Date now = new Date();
+        return Jwts.builder().claims(extraClaims).subject(email).issuedAt(now)
+                .expiration(new Date(now.getTime() + EXPIRATION_MS))
+                .signWith(signingKey, Jwts.SIG.HS256).compact();
     }
 
-    // ==========================================================
-    // EXTRACT EMAIL
-    // ==========================================================
-
-    public String extractEmail(String token) {
-
-        return extractClaim(
-                token,
-                Claims::getSubject
-        );
-
+    public <T> T extractClaim(String token, Function<Claims, T> resolver) {
+        Claims claims = Jwts.parser().verifyWith(signingKey).build()
+                .parseSignedClaims(token).getPayload();
+        return resolver.apply(claims);
     }
-
-    // ==========================================================
-    // EXTRACT EXPIRATION
-    // ==========================================================
-
-    public Date extractExpiration(String token) {
-
-        return extractClaim(
-                token,
-                Claims::getExpiration
-        );
-
+    public String extractEmail(String token) { return extractClaim(token, Claims::getSubject); }
+    public Date extractExpiration(String token) { return extractClaim(token, Claims::getExpiration); }
+    public boolean isTokenExpired(String token) { return extractExpiration(token).before(new Date()); }
+    public boolean isTokenValid(String token, String email) {
+        return email != null && email.equals(extractEmail(token)) && !isTokenExpired(token);
     }
-
-    // ==========================================================
-    // EXTRACT CLAIM
-    // ==========================================================
-
-    public <T> T extractClaim(
-            String token,
-            Function<Claims, T> claimsResolver
-    ) {
-
-        Claims claims = Jwts.parser()
-
-                .setSigningKey(SECRET_KEY)
-
-                .build()
-
-                .parseClaimsJws(token)
-
-                .getBody();
-
-        return claimsResolver.apply(claims);
-
-    }
-
-    // ==========================================================
-    // TOKEN EXPIRED
-    // ==========================================================
-
-    public boolean isTokenExpired(
-            String token
-    ) {
-
-        return extractExpiration(token)
-                .before(new Date());
-
-    }
-
-    // ==========================================================
-    // TOKEN VALIDATION
-    // ==========================================================
-
-    public boolean isTokenValid(
-            String token,
-            String email
-    ) {
-
-        String extractedEmail =
-                extractEmail(token);
-
-        return extractedEmail.equals(email)
-                && !isTokenExpired(token);
-
-    }
-
 }

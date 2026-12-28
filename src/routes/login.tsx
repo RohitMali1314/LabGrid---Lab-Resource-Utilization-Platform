@@ -63,7 +63,7 @@ function Login() {
       toast.success(`Welcome back, ${u.name}`);
       navigate({ to: ROLE_HOME[u.role], replace: true });
     } catch (err) {
-      toast.error(apiErrorMessage(err, "Invalid email or password"));
+      toast.error(apiErrorKind(err) === "auth" ? "Invalid email or password" : apiErrorMessage(err, "Could not sign in"));
     } finally {
       setSubmitting(false);
     }
@@ -105,16 +105,17 @@ function Login() {
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <Label htmlFor="password">Password</Label>
-            <Link to="/forgot-password" className="text-xs text-primary hover:underline">Forgot?</Link>
           </div>
           <Input id="password" type="password" autoComplete="current-password" placeholder="••••••••"
             value={password} onChange={(e) => setPassword(e.target.value)} required />
         </div>
         <Button type="submit" className="w-full" disabled={submitting}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          Sign in
+          {submitting ? "Connecting…" : "Sign in"}
         </Button>
 
+        {submitting && <p className="text-xs text-muted-foreground">The free backend may take a minute to wake up.</p>}
+        {googleClientId && <>
         <div className="relative py-1">
           <div className="absolute inset-0 flex items-center"><span className="w-full border-t" /></div>
           <div className="relative flex justify-center">
@@ -144,11 +145,7 @@ function Login() {
             </div>
           )}
         </div>
-        {!googleClientId && (
-          <p className="text-center text-[11px] text-muted-foreground">
-            Google Sign-In is currently unavailable.
-          </p>
-        )}
+        </>}
 
 
         <p className="text-center text-sm text-muted-foreground">

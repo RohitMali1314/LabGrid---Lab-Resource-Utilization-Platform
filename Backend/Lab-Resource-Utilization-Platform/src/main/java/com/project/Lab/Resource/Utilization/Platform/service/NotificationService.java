@@ -174,20 +174,7 @@ public class NotificationService {
 
             try {
 
-                emailService.sendEmail(
-
-                        recipientEmail,
-
-                        event.getTitle(),
-
-                        event.getMessage()
-
-                );
-
-                System.out.println(
-                        "Email notification sent successfully to: "
-                                + recipientEmail
-                );
+                emailService.sendEmail(recipientEmail, event.getTitle(), event.getMessage());
 
             } catch (Exception e) {
 
@@ -237,10 +224,7 @@ public class NotificationService {
 
                 if (smsSent) {
 
-                    System.out.println(
-                            "SMS notification sent successfully to: "
-                                    + recipientPhone
-                    );
+                    System.out.println("SMS notification delivered.");
 
                 } else {
 

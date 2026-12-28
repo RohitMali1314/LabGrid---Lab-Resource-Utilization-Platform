@@ -10,7 +10,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/audit")
-@CrossOrigin("*")
+
 public class AuditLogController {
 
     @Autowired

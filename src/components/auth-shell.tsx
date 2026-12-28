@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "@tanstack/react-router";
 import { Beaker } from "lucide-react";
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
@@ -21,9 +22,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
           </p>
           <div className="grid grid-cols-3 gap-4 pt-4">
             {[
-              { k: "12k+", v: "Bookings/mo" },
-              { k: "340", v: "Labs" },
-              { k: "99.9%", v: "Uptime" },
+              { k: "7", v: "Role types" },
+              { k: "Book", v: "Lab equipment" },
+              { k: "Track", v: "Utilization" },
             ].map((s) => (
               <div key={s.v} className="rounded-lg bg-primary-foreground/10 p-3 backdrop-blur">
                 <div className="text-xl font-semibold">{s.k}</div>
@@ -32,7 +33,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
             ))}
           </div>
         </div>
-        <div className="text-xs opacity-70">© {new Date().getFullYear()} LabGrid Systems</div>
+        <div className="text-xs opacity-70">LabGrid · Portfolio demo</div>
       </div>
       <div className="flex items-center justify-center bg-background p-6 sm:p-10">
         <div className="w-full max-w-md">
@@ -44,6 +45,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
               <span className="text-lg font-semibold">LabGrid</span>
             </div>
           </div>
+          <Link to="/" className="mb-6 inline-block text-sm font-medium text-primary hover:underline">← Back to LabGrid</Link>
           <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
           <div className="mt-6">{children}</div>

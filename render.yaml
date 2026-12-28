@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: labgrid-api
+    runtime: docker
+    plan: free
+    region: singapore
+    rootDir: Backend/Lab-Resource-Utilization-Platform
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: FRONTEND_ORIGINS
+        sync: false
+      - key: LABGRID_DEMO_ENABLED
+        value: "true"
+      - key: LABGRID_ADMIN_EMAIL
+        sync: false
+      - key: LABGRID_ADMIN_PASSWORD
+        sync: false

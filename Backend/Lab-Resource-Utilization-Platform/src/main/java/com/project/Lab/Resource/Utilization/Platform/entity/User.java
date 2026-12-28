@@ -1,6 +1,7 @@
 package com.project.Lab.Resource.Utilization.Platform.entity;
 
 import jakarta.persistence.*;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import java.time.LocalDateTime;
 
 @Entity
@@ -21,6 +22,7 @@ public class User {
     @Column(name = "last_name")
     private String lastName;
 
+    @Column(unique = true, nullable = false)
     private String email;
 
 
@@ -104,6 +106,7 @@ public class User {
     }
 
 
+    @JsonIgnore
     public String getPassword() {
         return password;
     }
@@ -148,6 +151,7 @@ public class User {
     // GOOGLE ID GETTER / SETTER
     // =========================================================
 
+    @JsonIgnore
     public String getGoogleId() {
         return googleId;
     }

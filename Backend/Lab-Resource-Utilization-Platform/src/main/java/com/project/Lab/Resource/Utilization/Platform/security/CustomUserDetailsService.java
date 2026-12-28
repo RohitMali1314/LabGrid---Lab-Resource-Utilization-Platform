@@ -35,15 +35,10 @@ public class CustomUserDetailsService implements UserDetailsService {
                 new SimpleGrantedAuthority("ROLE_" + role)
         );
 
-        System.out.println("========================================");
-        System.out.println("Authenticated User : " + user.getEmail());
-        System.out.println("Role               : " + role);
-        System.out.println("Authority          : ROLE_" + role);
-        System.out.println("========================================");
-
         return new org.springframework.security.core.userdetails.User(
                 user.getEmail(),
-                user.getPassword(),
+                user.getPassword() == null ? "" : user.getPassword(),
+                Boolean.TRUE.equals(user.getIsActive()), true, true, true,
                 authorities
         );
     }
