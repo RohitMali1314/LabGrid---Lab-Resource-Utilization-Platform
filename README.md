@@ -355,3 +355,9 @@ Role-Based Dashboard
 - Equipment filters, pagination, locally generated downloadable QR asset labels, and an interactive month-view booking calendar.
 - Real booking density heatmaps and 30-calendar-day booking trends, plus existing role-protected reports; invoice preview supports browser Print / Save PDF.
 - Public role workflow preview illustrates all seven role experiences without granting privileges. Actual staff access requires assigned roles. The public student registration and authorization controls are unchanged.
+
+### Free-tier server readiness
+
+The Render Java service can sleep after inactivity. The authentication screens start a read-only `GET /api/ready` probe when opened and wait for application and PostgreSQL readiness (up to five minutes). Concurrent requests share the same readiness check; login/registration is sent only once after readiness. There is no scheduled keepalive or paid hosting requirement.
+
+Run the readiness regression tests with `node --experimental-strip-types --test tests/backend-readiness.test.mjs` (Node 22+).
