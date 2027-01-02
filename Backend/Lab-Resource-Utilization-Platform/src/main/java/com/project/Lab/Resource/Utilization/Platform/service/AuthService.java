@@ -152,4 +152,216 @@ public class AuthService {
         return new AuthResponse(token, "Login Successful", user.getRole().getRoleName());
     }
 
+    // ==========================================================
+    // GOOGLE LOGIN
+    // ==========================================================
+
+    public AuthResponse googleLogin(
+            GoogleLoginRequest request
+    ) {
+
+        // ------------------------------------------------------
+        // VALIDATE REQUEST
+        // ------------------------------------------------------
+
+        if (request == null ||
+                request.getCredential() == null ||
+                request.getCredential().trim().isEmpty()) {
+
+            throw new BadCredentialsException(
+                    "Google credential is required"
+            );
+        }
+
+
+        // ------------------------------------------------------
+        // VERIFY GOOGLE ID TOKEN
+        // ------------------------------------------------------
+
+        GoogleIdToken.Payload payload =
+                googleTokenService.verifyToken(
+                        request.getCredential().trim()
+                );
+
+
+        // ------------------------------------------------------
+        // GET VERIFIED GOOGLE INFORMATION
+        // ------------------------------------------------------
+
+        String googleId =
+                payload.getSubject();
+
+        String email =
+                payload.getEmail();
+
+        String name =
+                (String) payload.get("name");
+
+        String firstName =
+                (String) payload.get("given_name");
+
+        String lastName =
+                (String) payload.get("family_name");
+
+
+        if (googleId == null ||
+                googleId.isBlank() ||
+                email == null ||
+                email.isBlank()) {
+
+            throw new BadCredentialsException(
+                    "Invalid Google account information"
+            );
+        }
+
+        email = email.trim().toLowerCase();
+
+
+        // ------------------------------------------------------
+        // FIND USER USING GOOGLE ID
+        // ------------------------------------------------------
+
+        User user =
+                userRepository.findByGoogleId(
+                        googleId
+                ).orElse(null);
+
+
+        // ------------------------------------------------------
+        // IF GOOGLE ID NOT FOUND,
+        // CHECK EXISTING ACCOUNT USING EMAIL
+        // ------------------------------------------------------
+
+        if (user == null) {
+
+            user =
+                    userRepository.findByEmail(
+                            email
+                    ).orElse(null);
+        }
+
+
+        // ------------------------------------------------------
+        // EXISTING USER
+        // ------------------------------------------------------
+
+        if (user != null) {
+
+            // --------------------------------------------------
+            // LINK GOOGLE ACCOUNT
+            // --------------------------------------------------
+
+            if (user.getGoogleId() != null && !user.getGoogleId().isBlank() && !user.getGoogleId().equals(googleId)) {
+                throw new BadCredentialsException("Google authentication failed");
+            }
+            if (user.getGoogleId() == null ||
+                    user.getGoogleId().isBlank()) {
+
+                user.setGoogleId(googleId);
+
+                userRepository.save(user);
+            }
+
+
+            // --------------------------------------------------
+            // CHECK ACCOUNT STATUS
+            // --------------------------------------------------
+
+            if (!Boolean.TRUE.equals(
+                    user.getIsActive()
+            )) {
+
+                throw new BadCredentialsException("Invalid Email or Password");
+            }
+        }
+
+
+        // ------------------------------------------------------
+        // NEW GOOGLE USER
+        // ------------------------------------------------------
+
+        else {
+
+            if (!demoEnabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is disabled");
+            Role studentRole =
+                    roleRepository
+                            .findByRoleName("STUDENT")
+                            .orElseThrow(() ->
+                                    new RuntimeException(
+                                            "STUDENT role not found"
+                                    )
+                            );
+
+            user = new User();
+
+            user.setGoogleId(googleId);
+
+            user.setEmail(email);
+
+            user.setFirstName(
+                    firstName != null
+                            ? firstName
+                            : ""
+            );
+
+            user.setLastName(
+                    lastName != null
+                            ? lastName
+                            : ""
+            );
+
+            user.setName(
+                    name != null && !name.isBlank()
+                            ? name
+                            : email
+            );
+
+            /*
+             * Google users authenticate through Google.
+             * No local password is required.
+             */
+            user.setPassword(null);
+
+            user.setIsActive(true);
+
+            user.setCreatedAt(
+                    LocalDateTime.now()
+            );
+
+            user.setRole(studentRole);
+            user.setInstitutionId(institutionRepository.findByNameIgnoreCase("LabGrid Demo Institute").orElseThrow().getInstitutionId());
+
+            userRepository.save(user);
+        }
+
+
+        // ------------------------------------------------------
+        // GENERATE APPLICATION JWT
+        // ------------------------------------------------------
+
+        Map<String, Object> claims =
+                new HashMap<>();
+
+        claims.put(
+                "role",
+                user.getRole().getRoleName()
+        );
+
+        String token =
+                jwtService.generateToken(
+                        claims,
+                        user.getEmail()
+                );
+
+
+        // ------------------------------------------------------
+        // RESPONSE
+        // ------------------------------------------------------
+
+        return new AuthResponse(
+                token,
+                "Google Login Successful",
+                user.getRole().getRoleName()
+        );
+    }
 }
