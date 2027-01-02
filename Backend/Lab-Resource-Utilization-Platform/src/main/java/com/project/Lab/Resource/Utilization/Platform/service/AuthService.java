@@ -96,12 +96,6 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (!demoEnabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is disabled");
-        if (request.getRoleId() != null) {
-            Role requested = roleRepository.findById(request.getRoleId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role"));
-            if (!"STUDENT".equals(requested.getRoleName()))
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is limited to student accounts");
-        }
         if (request.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at most 72 bytes");
         String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.findByEmail(email).isPresent())
