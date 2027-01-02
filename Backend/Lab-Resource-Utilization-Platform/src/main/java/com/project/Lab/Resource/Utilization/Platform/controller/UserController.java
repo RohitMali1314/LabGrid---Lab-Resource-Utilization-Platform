@@ -78,9 +78,11 @@ public class UserController {
         user.setPhone(updatedUser.getPhone());
         user.setIsActive(updatedUser.getIsActive());
         if (updatedUser.getRole() != null && updatedUser.getRole().getRoleId() != null) {
-            Role role = roleRepository.findById(updatedUser.getRole().getRoleId()).orElseThrow();
-            boolean system = auth.getAuthorities().stream().anyMatch(x -> x.getAuthority().equals("ROLE_SYSTEM_ADMIN"));
-            if (!system && java.util.Set.of("SYSTEM_ADMIN","INSTITUTION_ADMIN").contains(role.getRoleName())) throw new AccessDeniedException("Access denied");
+            boolean system = auth.getAuthorities().stream()
+                    .anyMatch(x -> x.getAuthority().equals("ROLE_SYSTEM_ADMIN"));
+            if (!system) throw new AccessDeniedException("Only a system administrator may change account roles");
+            Role role = roleRepository.findById(updatedUser.getRole().getRoleId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role"));
             user.setRole(role);
         }
 
