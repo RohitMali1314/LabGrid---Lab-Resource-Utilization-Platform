@@ -29,6 +29,7 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @Service
 public class AuthService {
@@ -55,6 +56,39 @@ public class AuthService {
     @Value("${labgrid.demo.enabled:false}")
     private boolean demoEnabled;
 
+    // Per-account throttling. For multi-instance production deployments, back this
+    // with a shared Redis/database counter so requests cannot evade limits by load balancing.
+    private static final int MAX_LOGIN_FAILURES = 5;
+    private static final long LOGIN_LOCK_MILLIS = 15 * 60 * 1000L;
+    private final ConcurrentHashMap<String, LoginAttempt> loginAttempts = new ConcurrentHashMap<>();
+
+    private static final class LoginAttempt {
+        private int failures;
+        private long lockedUntil;
+    }
+
+    private void checkLoginThrottle(String email) {
+        LoginAttempt attempt = loginAttempts.get(email);
+        if (attempt != null && attempt.lockedUntil > System.currentTimeMillis()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.TOO_MANY_REQUESTS, "Too many login attempts. Try again later.");
+        }
+    }
+
+    private void recordLoginFailure(String email) {
+        long now = System.currentTimeMillis();
+        loginAttempts.compute(email, (key, current) -> {
+            LoginAttempt attempt = current == null ? new LoginAttempt() : current;
+            if (attempt.lockedUntil > 0 && attempt.lockedUntil <= now) {
+                attempt.failures = 0;
+                attempt.lockedUntil = 0;
+            }
+            attempt.failures++;
+            if (attempt.failures >= MAX_LOGIN_FAILURES) attempt.lockedUntil = now + LOGIN_LOCK_MILLIS;
+            return attempt;
+        });
+    }
+
     // ==========================================================
     // REGISTER
     // ==========================================================
@@ -62,12 +96,6 @@ public class AuthService {
     @Transactional
     public AuthResponse register(RegisterRequest request) {
         if (!demoEnabled) throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is disabled");
-        if (request.getRoleId() != null) {
-            Role requested = roleRepository.findById(request.getRoleId())
-                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role"));
-            if (!"STUDENT".equals(requested.getRoleName()))
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Public registration is limited to student accounts");
-        }
         if (request.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Password must be at most 72 bytes");
         String email = request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
         if (userRepository.findByEmail(email).isPresent())
@@ -102,55 +130,27 @@ public class AuthService {
     // ==========================================================
 
     public AuthResponse login(LoginRequest request) {
+        String email = request == null || request.getEmail() == null
+                ? "" : request.getEmail().trim().toLowerCase(java.util.Locale.ROOT);
+        if (email.isBlank() || request.getPassword() == null) {
+            throw new BadCredentialsException("Invalid Email or Password");
+        }
+        checkLoginThrottle(email);
 
-        User user =
-                userRepository.findByEmail(
-                                request.getEmail()
-                                        .trim()
-                                        .toLowerCase()
-                        )
-                        .orElseThrow(() ->
-                                new BadCredentialsException(
-                                        "Invalid Email or Password"
-                                )
-                        );
-
-        if (!Boolean.TRUE.equals(user.getIsActive())) {
-
+        User user = userRepository.findByEmail(email).orElse(null);
+        if (user == null || !Boolean.TRUE.equals(user.getIsActive()) ||
+                user.getPassword() == null ||
+                !passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            recordLoginFailure(email);
             throw new BadCredentialsException("Invalid Email or Password");
         }
 
-        if (user.getPassword() == null || !passwordEncoder.matches(
-                request.getPassword(),
-                user.getPassword()
-        )) {
-
-            throw new BadCredentialsException(
-                    "Invalid Email or Password"
-            );
-        }
-
-        Map<String, Object> claims =
-                new HashMap<>();
-
-        claims.put(
-                "role",
-                user.getRole().getRoleName()
-        );
-
-        String token =
-                jwtService.generateToken(
-                        claims,
-                        user.getEmail()
-                );
-
-        return new AuthResponse(
-                token,
-                "Login Successful",
-                user.getRole().getRoleName()
-        );
+        loginAttempts.remove(email);
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("role", user.getRole().getRoleName());
+        String token = jwtService.generateToken(claims, user.getEmail());
+        return new AuthResponse(token, "Login Successful", user.getRole().getRoleName());
     }
-
 
     // ==========================================================
     // GOOGLE LOGIN
