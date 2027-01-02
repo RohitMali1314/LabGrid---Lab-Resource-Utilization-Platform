@@ -99,10 +99,19 @@ class DeploymentSmokeTest {
         mvc.perform(get("/api/health")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("UP"));
         mvc.perform(get("/api/ready")).andExpect(status().isOk()).andExpect(jsonPath("$.database").value("UP"));
     }
-    @Test void adminRegistrationForbidden() throws Exception {
+    @Test void clientCannotAssignPrivilegedRoleDuringRegistration() throws Exception {
         int admin = roles.findByRoleName("SYSTEM_ADMIN").orElseThrow().getRoleId();
-        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
-            .content(json.writeValueAsString(Map.of("firstName","Test","lastName","Account","email","blocked@example.test","password","test-only-pass-123","roleId",admin))))
+        String email = "role-tamper-" + UUID.randomUUID() + "@example.test";
+        String response = mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON)
+            .content(json.writeValueAsString(Map.of("firstName","Test","lastName","Account","email",email,
+                "password","test-only-pass-123","roleId",admin))))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.role").value("STUDENT"))
+            .andReturn().getResponse().getContentAsString();
+        String token = json.readTree(response).get("token").asText();
+        mvc.perform(get("/api/auth/me").header("Authorization","Bearer " + token))
+            .andExpect(status().isOk()).andExpect(jsonPath("$.role").value("STUDENT"));
+        mvc.perform(get("/api/users").header("Authorization","Bearer " + token))
             .andExpect(status().isForbidden());
     }
     @Test void studentCanRegisterAndLoginButCannotApprove() throws Exception {
