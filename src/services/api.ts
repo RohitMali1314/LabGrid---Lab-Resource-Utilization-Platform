@@ -2,7 +2,8 @@ import axios, { AxiosError, type AxiosInstance, type InternalAxiosRequestConfig 
 import { BackendReadinessError, createBackendReadinessGate, isBackendReadyResponse } from "./backend-readiness";
 
 export const API_BASE_URL =
-  (import.meta.env.VITE_API_BASE_URL as string | undefined) || (import.meta.env.DEV ? "http://localhost:8080" : "/");
+  (import.meta.env.VITE_API_BASE_URL as string | undefined) ||
+  (import.meta.env.DEV ? "http://localhost:8080" : "https://labgrid-api.onrender.com");
 
 // Anonymous, read-only, simple GET avoids auth preflight and warms the Render service.
 export const ensureBackendReady = createBackendReadinessGate(async (timeoutMs) => {
