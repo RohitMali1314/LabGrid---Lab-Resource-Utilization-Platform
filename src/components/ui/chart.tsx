@@ -70,7 +70,7 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
   // CSS text is rendered as a React text child, never parsed as injected HTML.
   const safeColor = (value?: string) =>
     typeof value === "string" &&
-    /^(#[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\\([0-9.,%\\s]+\\)|hsla?\\([0-9.,%\\s]+\\))$/i.test(value)
+    /^(#[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\([0-9.,%\s]+\)|hsla?\([0-9.,%\s]+\))$/i.test(value)
       ? value
       : null;
 
@@ -80,14 +80,14 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
         .map(([key, itemConfig]) => {
           const candidate = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
           const color = safeColor(candidate);
-          return color ? `  --color-${key}: ${color};` : null;
+          return color ? "  --color-" + key + ": " + color + ";" : null;
         })
         .filter(Boolean)
-        .join("\\n");
-      return declarations ? `${prefix} [data-chart="${id}"] {\\n${declarations}\\n}` : "";
+        .join("\n");
+      return declarations ? prefix + ' [data-chart="' + id + '"] {' + "\n" + declarations + "\n}" : "";
     })
     .filter(Boolean)
-    .join("\\n");
+    .join("\n");
 
   return <style>{css}</style>;
 };
