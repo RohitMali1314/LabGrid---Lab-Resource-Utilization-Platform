@@ -40,7 +40,7 @@ const ChartContainer = React.forwardRef<
   }
 >(({ id, className, children, config, ...props }, ref) => {
   const uniqueId = React.useId();
-  const chartId = `chart-${id || uniqueId.replace(/:/g, "")}`;
+  const chartId = `chart-${String(id || uniqueId).replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   return (
     <ChartContext.Provider value={{ config }}>
@@ -62,32 +62,34 @@ const ChartContainer = React.forwardRef<
 ChartContainer.displayName = "Chart";
 
 const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
-  const colorConfig = Object.entries(config).filter(([, config]) => config.theme || config.color);
-
-  if (!colorConfig.length) {
-    return null;
-  }
-
-  return (
-    <style
-      dangerouslySetInnerHTML={{
-        __html: Object.entries(THEMES)
-          .map(
-            ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
-${colorConfig
-  .map(([key, itemConfig]) => {
-    const color = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
-    return color ? `  --color-${key}: ${color};` : null;
-  })
-  .join("\n")}
-}
-`,
-          )
-          .join("\n"),
-      }}
-    />
+  const colorConfig = Object.entries(config).filter(([key, itemConfig]) =>
+    /^[a-zA-Z0-9_-]{1,64}$/.test(key) && Boolean(itemConfig.theme || itemConfig.color),
   );
+  if (!colorConfig.length) return null;
+
+  // CSS text is rendered as a React text child, never parsed as injected HTML.
+  const safeColor = (value?: string) =>
+    typeof value === "string" &&
+    /^(#[0-9a-f]{3,8}|[a-z]{1,24}|rgba?\\([0-9.,%\\s]+\\)|hsla?\\([0-9.,%\\s]+\\))$/i.test(value)
+      ? value
+      : null;
+
+  const css = Object.entries(THEMES)
+    .map(([theme, prefix]) => {
+      const declarations = colorConfig
+        .map(([key, itemConfig]) => {
+          const candidate = itemConfig.theme?.[theme as keyof typeof itemConfig.theme] || itemConfig.color;
+          const color = safeColor(candidate);
+          return color ? `  --color-${key}: ${color};` : null;
+        })
+        .filter(Boolean)
+        .join("\\n");
+      return declarations ? `${prefix} [data-chart="${id}"] {\\n${declarations}\\n}` : "";
+    })
+    .filter(Boolean)
+    .join("\\n");
+
+  return <style>{css}</style>;
 };
 
 const ChartTooltip = RechartsPrimitive.Tooltip;
